@@ -5,7 +5,6 @@ const SETTING = {
   LEGACY_OWN_ACCOUNTS: 'misCuentas',
   FORWARDING_EMAIL: 'correoReenvio',
   VERIFY_SENDER: 'verificarRemitente',
-  USD_RATE: 'tasaUSD',
   CASH_COUNT_DAYS: 'diasConteo',
 };
 const DEFAULT_CASH_COUNT_DAYS = 15;
@@ -31,7 +30,6 @@ class SettingsStore {
         .trim()
         .toLowerCase(),
       verifySender: String(values[SETTING.VERIFY_SENDER] ?? YES).toUpperCase() !== 'NO',
-      usdRate: Number(values[SETTING.USD_RATE]) || 0,
       cashCountDays: Number(values[SETTING.CASH_COUNT_DAYS]) || DEFAULT_CASH_COUNT_DAYS,
     };
   }

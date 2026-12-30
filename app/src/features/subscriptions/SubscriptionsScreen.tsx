@@ -85,7 +85,7 @@ function Totals() {
       </p>
       {unconverted > 0 && (
         <p className={`${text.note} ${text.warning}`}>
-          {pluralize(unconverted, 'suscripción', 'suscripciones')} en otra moneda sin sumar. Escribe la tasa en Ajustes.
+          {pluralize(unconverted, 'suscripción', 'suscripciones')} sin sumar: falta la tasa de su moneda.
         </p>
       )}
     </div>

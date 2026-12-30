@@ -3,7 +3,7 @@ function ensure(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const CURRENCIES = ['COP', 'USD', 'EUR'];
+const CURRENCIES = [LOCAL_CURRENCY, ...FOREIGN_CURRENCIES];
 const isBlank = (value) => value === '' || value === null || value === undefined;
 
 const Validate = {

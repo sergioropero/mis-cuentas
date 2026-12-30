@@ -14,6 +14,8 @@ export interface AddTransaction {
   note: string;
   /** The other own account, in transfers and card payments. */
   otherAccountId?: string;
+  /** What enters the other account, when it has another currency. */
+  receivedAmount?: number;
   /** The loan that a repayment belongs to. */
   loanId?: string;
 }
@@ -74,7 +76,7 @@ export interface UpdateStatement {
 }
 export interface SaveSetting {
   action: 'saveSetting';
-  name: 'usdRate' | 'cashCountDays';
+  name: 'cashCountDays';
   value: number;
 }
 

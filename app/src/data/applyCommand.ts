@@ -46,6 +46,7 @@ function addTransaction(ledger: AppLedger, command: AddTransaction): AppLedger {
     destination: type === 'cardPayment' ? otherAccountId : '',
     status: 'ok',
     loanId,
+    receivedAmount: command.receivedAmount ?? null,
     key: counterpartyKey(counterparty),
     fromAccountId: '',
     toAccountId: '',

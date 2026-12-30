@@ -4,6 +4,7 @@ import {
   Banknote,
   BellRing,
   Bus,
+  Coins,
   CreditCard,
   GraduationCap,
   HandCoins,
@@ -45,6 +46,7 @@ const ICONS: Record<string, LucideIcon> = {
   cash: Banknote,
   cutoff: Scissors,
   review: BellRing,
+  currencies: Coins,
   settings: Settings,
 };
 

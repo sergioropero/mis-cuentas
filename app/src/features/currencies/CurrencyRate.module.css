@@ -1,0 +1,45 @@
+.value {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.chart {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.marker {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.days button {
+  min-height: 44px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.days button[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.days button:disabled {
+  opacity: 0.4;
+}

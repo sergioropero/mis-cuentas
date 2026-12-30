@@ -38,6 +38,7 @@ const SHEETS = {
       text('fromAccountId', 'desde'),
       text('toAccountId', 'hacia'),
       text('loanId', 'prestamo'),
+      number('receivedAmount', 'entraron'),
     ],
   },
   statements: {
@@ -121,6 +122,7 @@ const SHEETS = {
     ],
   },
   categories: { name: 'Categorias', columns: [text('name', 'nombre'), text('icon', 'icono'), number('order', 'orden')] },
+  rates: { name: 'Tasas', columns: [text('date', 'fecha'), text('currency', 'moneda'), number('pesos', 'pesos')] },
   budgets: { name: 'Presupuestos', columns: [text('category', 'categoria'), text('startMonth', 'desdeMes'), number('limit', 'tope')] },
 };
 

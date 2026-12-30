@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useLedger } from '../../data/LedgerProvider';
 import type { AppLedger } from '../../data/ledgerSchema';
@@ -18,6 +18,7 @@ import { ClassificationFields } from './ClassificationFields';
 import { type Classification, initialClassification, isComplete, toCommand } from './classification';
 import { DeleteTransactionButton } from './DeleteTransactionButton';
 import { aliasOf } from './describeTransaction';
+import { ExchangeNote } from './ExchangeNote';
 
 /** Why a transaction cannot be classified, or null when it can. */
 function fixedReason(transaction: Transaction, ledger: AppLedger): string | null {
@@ -46,6 +47,26 @@ function RelatedLink({ transaction }: { transaction: Transaction }) {
   );
 }
 
+/** The two sides of a currency exchange, which cannot be anything else. */
+function ExchangeDetails({ transaction }: { transaction: Transaction }) {
+  const { ledger } = useLedger();
+  const destination = ledger.accounts.find((account) => account.id === transaction.toAccountId);
+  const received = { amount: transaction.receivedAmount ?? 0, currency: destination?.currency ?? '' };
+  return (
+    <div>
+      <p>
+        Entraron <Amount value={received.amount} currency={received.currency} /> a {destination?.name ?? transaction.toAccountId}.
+      </p>
+      <ExchangeNote sent={transaction} received={received} date={transaction.date} />
+    </div>
+  );
+}
+
+function TransactionBody({ reason, ...fields }: ComponentProps<typeof ClassificationFields> & { reason: string | null }) {
+  if (fields.transaction.receivedAmount !== null) return <ExchangeDetails transaction={fields.transaction} />;
+  return reason ? <p>{reason}</p> : <ClassificationFields {...fields} />;
+}
+
 function TransactionEditor({ transaction }: { transaction: Transaction }) {
   const { ledger, engine } = useLedger();
   const [params] = useSearchParams();
@@ -63,6 +84,7 @@ function TransactionEditor({ transaction }: { transaction: Transaction }) {
   const alias = aliasOf(transaction, ledger);
   const accountName = ledger.accounts.find((account) => account.id === accountId)?.name ?? accountId;
   const reason = fixedReason(transaction, ledger);
+  const canChange = !reason && transaction.receivedAmount === null;
   return (
     <Screen withTabs={false}>
       <Header
@@ -80,9 +102,9 @@ function TransactionEditor({ transaction }: { transaction: Transaction }) {
         </p>
         <RelatedLink transaction={transaction} />
       </div>
-      {reason ? <p>{reason}</p> : <ClassificationFields transaction={transaction} value={classification} onChange={change} />}
+      <TransactionBody reason={reason} transaction={transaction} value={classification} onChange={change} />
       <div className={layout.footer}>
-        {!reason && (
+        {canChange && (
           <Button onClick={save} disabled={!isComplete(classification, transaction, ledger)}>
             Guardar
           </Button>

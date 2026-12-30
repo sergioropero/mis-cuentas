@@ -38,7 +38,7 @@ test('rejects unknown actions, even names that every object has', () => {
 test('a busy script asks to retry, but reading still works', () => {
   const { request, lock } = install();
   lock.isBusy = true;
-  assert.equal(request({ action: 'saveSetting', name: 'usdRate', value: 1 }).code, 'busy');
+  assert.equal(request({ action: 'saveSetting', name: 'cashCountDays', value: 1 }).code, 'busy');
   const response = request({ action: 'sync' });
   assert.deepEqual([response.ok, response.sync], [true, null]);
 });
@@ -205,6 +205,48 @@ test('balances can be zero but not empty', () => {
   fails({ ...balance, accountId: 'No existe' }, /cuenta/);
 });
 
+const EUROS = { action: 'saveAccount', id: 'account-euros001', name: 'Global66 euros', kind: 'bank', currency: 'EUR', color: 'blue' };
+
+test('changes pesos to euros between own accounts', () => {
+  const { add, run, fails } = install();
+  run(EUROS);
+  const exchange = { type: 'ownTransfer', accountId: 'Global66', otherAccountId: EUROS.id, amount: 2300000, counterparty: '' };
+  assert.throws(() => add('00000001', exchange), /monto/);
+  assert.throws(() => add('00000001', { ...exchange, type: 'cardPayment', receivedAmount: 500 }), /misma moneda/);
+  const [saved] = add('00000001', { ...exchange, receivedAmount: 500.25 }).transactions;
+  assert.deepEqual(
+    [saved.amount, saved.currency, saved.receivedAmount, saved.fromAccountId, saved.toAccountId],
+    [2300000, 'COP', 500.25, 'Global66', EUROS.id],
+  );
+  fails({ action: 'classifyTransaction', id: saved.id, type: 'purchase', category: 'Viajes' }, /cambio de moneda/);
+  const [, transfer] = add('00000002', { ...exchange, otherAccountId: 'Nequi', receivedAmount: 500 }).transactions;
+  assert.equal(transfer.receivedAmount, null);
+  fails({ action: 'classifyTransaction', id: transfer.id, type: 'ownTransfer', otherAccountId: EUROS.id }, /misma moneda/);
+});
+
+test('keeps the last rate of each day and works without them', () => {
+  const { run, quotes, repository } = install();
+  const sync = () => run({ action: 'sync' }).rates.map(({ currency, pesos }) => [currency, pesos]);
+  assert.deepEqual(sync(), []);
+  Object.assign(quotes, { USD: 3700.5, EUR: 4350 });
+  sync();
+  assert.deepEqual(sync(), [
+    ['USD', 3700.5],
+    ['EUR', 4350],
+  ]);
+  quotes.EUR = 4360;
+  sync();
+  delete quotes.USD;
+  assert.deepEqual(sync(), [
+    ['USD', 3700.5],
+    ['EUR', 4360],
+  ]);
+  repository.update('rates', { ...repository.all('rates')[0], date: '2026-01-01' });
+  assert.equal(sync().length, 2);
+  repository.spreadsheet.getSheetByName('Cotizaciones').getRange = () => assert.fail('No answer');
+  assert.equal(run({ action: 'sync' }).rates.length, 2);
+});
+
 test('budgets follow a renamed category', () => {
   const { run, fails, notify } = install();
   notify('Nequi', 'Pagaste $9.000 en RESTAURANTE X');
@@ -231,7 +273,7 @@ test('subscriptions, dismissed counterparties and settings', () => {
   assert.equal(run(subscription).subscriptions[0].key, 'MUSICA');
   fails({ ...subscription, day: 32 }, /1 a 31/);
   assert.equal(run({ action: 'dismissCounterparty', key: 'Laura' }).rules[0].dismissed, true);
-  assert.equal(run({ action: 'saveSetting', name: 'usdRate', value: 4100 }).settings.usdRate, 4100);
+  assert.equal(run({ action: 'saveSetting', name: 'cashCountDays', value: 20 }).settings.cashCountDays, 20);
   fails({ action: 'saveSetting', name: 'verifySender', value: 0 }, /Ajuste/);
 });
 

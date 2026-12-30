@@ -1,10 +1,11 @@
-import { LOCAL_CURRENCY, roundToCents, sum, toPesos } from './money';
+import { roundToCents, sum } from './money';
+import { convert } from './rates';
 import { isAccepted } from './transactions';
 import type { Account, Balance, Ledger, Transaction } from './types';
 
 export interface Movement {
   amount: number;
-  /** True when a foreign currency amount was converted with the manual rate. */
+  /** True when a foreign currency amount was converted with a reference rate. */
   estimated: boolean;
   /** Transactions left out because there is no exchange rate. */
   unconverted: number;
@@ -23,10 +24,15 @@ export interface BalanceAdjustment {
 const touches = (transaction: Transaction, accountId: string) =>
   transaction.fromAccountId === accountId || transaction.toAccountId === accountId;
 
-function amountInAccountCurrency(transaction: Transaction, account: Account, usdRate: number): number | null {
-  if (transaction.currency === account.currency) return transaction.amount;
-  return account.currency === LOCAL_CURRENCY ? toPesos(transaction.amount, transaction.currency, usdRate) : null;
-}
+/** In a currency exchange the money that enters is known, so nothing has to be converted. */
+const entersExactly = (transaction: Transaction, account: Account) =>
+  transaction.receivedAmount !== null && transaction.toAccountId === account.id;
+
+const isEstimated = (transaction: Transaction, account: Account) =>
+  transaction.currency !== account.currency && !entersExactly(transaction, account);
+
+const amountInAccountCurrency = (transaction: Transaction, account: Account, ledger: Ledger): number | null =>
+  entersExactly(transaction, account) ? transaction.receivedAmount : convert(ledger, transaction, account.currency, transaction.date);
 
 /** In a cash exchange only the bills received enter; the rest is still owed. */
 function stillOwedFromExchange(transaction: Transaction, ledger: Ledger): number {
@@ -39,7 +45,7 @@ function stillOwedFromExchange(transaction: Transaction, ledger: Ledger): number
 function effectOn(account: Account, transaction: Transaction, ledger: Ledger): number | null {
   if (!isAccepted(transaction) || !touches(transaction, account.id)) return 0;
   if (transaction.fromAccountId === transaction.toAccountId) return 0;
-  const amount = amountInAccountCurrency(transaction, account, ledger.settings.usdRate);
+  const amount = amountInAccountCurrency(transaction, account, ledger);
   if (amount === null) return null;
   return transaction.fromAccountId === account.id ? -amount : amount - stillOwedFromExchange(transaction, ledger);
 }
@@ -53,7 +59,7 @@ export function movementOf(account: Account, ledger: Ledger, includes: (transact
       continue;
     }
     movement.amount += effect;
-    movement.estimated ||= effect !== 0 && transaction.currency !== account.currency;
+    movement.estimated ||= effect !== 0 && isEstimated(transaction, account);
   }
   return { ...movement, amount: roundToCents(movement.amount) };
 }

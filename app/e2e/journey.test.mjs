@@ -224,6 +224,52 @@ test('what the app does not understand waits for an answer', async () => {
   await goTo('/');
 });
 
+test('buys euros and sees what they are worth', async () => {
+  const day = (daysAgo) => new Date(Date.now() - daysAgo * 864e5 - 5 * 36e5).toISOString().slice(0, 10);
+  script.repository.append('rates', [
+    { date: day(2), currency: 'EUR', pesos: 4380 },
+    { date: day(1), currency: 'EUR', pesos: 4400 },
+    { date: day(1), currency: 'USD', pesos: 3700 },
+  ]);
+  await goTo('/accounts/new');
+  await page.getByLabel('Nombre').fill('Global66 euros');
+  await page.getByRole('combobox', { name: 'Moneda' }).selectOption('EUR');
+  await page.getByLabel('Saldo de hoy').pressSequentially('1000,5');
+  assert.equal(await page.getByLabel('Saldo de hoy').inputValue(), '1.000,5');
+  await button('Crear cuenta').click();
+  const findEuros = () => sheet('accounts').find(({ currency }) => currency === 'EUR');
+  await eventually(findEuros);
+  await goTo('/');
+  await isVisible('€1.000,50');
+  await isVisible('$4.402.200');
+  await isVisible('$1.216.000');
+
+  await page.waitForTimeout(60500 - (Date.now() % 60000)); // The exchange has to happen after the balance.
+  await goTo(`/accounts/${findEuros().id}`);
+  await isVisible('Un euro vale $4.400');
+  await page.getByRole('link', { name: 'Pasar plata a euros' }).click();
+  await page.getByLabel('Cuánto salió').fill('450000');
+  await page.getByRole('combobox', { name: 'Sale de' }).selectOption('Bancolombia');
+  await page.getByLabel('Cuántos euros entraron').pressSequentially('100');
+  await isVisible('Cada euro a $4.500. La tasa de referencia era $4.400.');
+  await button('Guardar cambio').click();
+  await isVisible('€1.100,50');
+  await isVisible('cada euro te costó $4.500');
+  await isVisible('+€100,00');
+  await eventually(() => sheet('transactions').some(({ receivedAmount }) => receivedAmount === 100));
+  await page.getByText('De Bancolombia a Global66 euros').click();
+  await isVisible('Entraron €100,00 a Global66 euros');
+  await button('Eliminar').click();
+  await button('Sí, eliminar').click();
+  await eventually(() => !sheet('transactions').some(({ receivedAmount }) => receivedAmount === 100));
+
+  await goTo('/currencies');
+  await isVisible('Subió $20 en la semana');
+  await page.getByRole('button', { name: /\$4\.380/ }).click();
+  await page.getByLabel('Euro').getByText('$4.380', { exact: true }).waitFor();
+  await goTo('/');
+});
+
 test('hides every figure', async () => {
   await button('Ocultar cifras').click();
   await isGone('$1.216.000');
@@ -262,6 +308,7 @@ test('every screen fits the width of the phone, in both themes', async () => {
       '/loans',
       '/loans/new',
       '/review',
+      '/currencies',
       '/settings',
     ]) {
       await goTo(path);

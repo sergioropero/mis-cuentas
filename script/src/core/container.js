@@ -2,12 +2,15 @@ const systemClock = () => new Date();
 
 /** Composition root: the only place that connects the classes with Google's services. */
 function createContainer() {
-  const repository = new SheetRepository(SpreadsheetApp.getActiveSpreadsheet());
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const repository = new SheetRepository(spreadsheet);
   const settingsStore = new SettingsStore(repository);
   const lock = new ScriptLock(LockService.getScriptLock());
   const inbox = new GmailInbox(Gmail.Users.Messages);
   const reminders = new PaymentReminders(Calendar.Events, systemClock);
   const reconciler = new TransactionReconciler(repository);
+
+  const exchangeRates = new ExchangeRates({ repository, quotes: new SheetQuotes(spreadsheet), clock: systemClock });
 
   const createClassifier = () => {
     const { ownNames, legacyOwnAccounts } = settingsStore.load();
@@ -33,6 +36,7 @@ function createContainer() {
   return {
     settingsStore,
     lock,
+    exchangeRates,
     createClassifier,
     createEmailSync,
     migration: new Migration({ repository, settingsStore, inbox, clock: systemClock }),

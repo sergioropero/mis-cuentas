@@ -1,32 +1,38 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { LOCAL_CURRENCY } from '../domain/money';
+import { amountOf, cleanAmount, textOf, withSeparators } from './amountText';
 import css from './fields.module.css';
-import { currencySymbol, formatThousands } from './format';
-
-const MAX_DIGITS = 12;
-const keepDigits = (text: string) =>
-  text
-    .replace(/\D/g, '')
-    .replace(/^0+(?=\d)/, '')
-    .slice(0, MAX_DIGITS);
-const toNumber = (text: string) => (text === '' ? null : Number(text));
+import { currencySymbol } from './format';
 
 interface AmountFieldProps {
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
+  /** Pesos are written without cents. */
+  currency?: string;
 }
 
+type AmountInputProps = Omit<AmountFieldProps, 'label'> & { autoFocus?: boolean; 'aria-label'?: string };
+
 /** Shows thousands separators while the owner types. */
-function AmountInput({ value, onChange, ...input }: Omit<AmountFieldProps, 'label'> & { autoFocus?: boolean; 'aria-label'?: string }) {
+function AmountInput({ value, onChange, currency = LOCAL_CURRENCY, ...input }: AmountInputProps) {
+  const hasCents = currency !== LOCAL_CURRENCY;
+  // "12," and "12" are the same number, so what was typed has to be kept too.
+  const [typed, setTyped] = useState('');
+  const shown = hasCents && amountOf(typed) === value ? typed : textOf(value, hasCents);
+  const change = (text: string) => {
+    const clean = cleanAmount(text, hasCents);
+    setTyped(clean);
+    onChange(amountOf(clean));
+  };
   return (
     <input
       {...input}
-      inputMode="numeric"
+      inputMode={hasCents ? 'decimal' : 'numeric'}
       autoComplete="off"
       placeholder="0"
-      value={value === null ? '' : formatThousands(value)}
-      onChange={(event) => onChange(toNumber(keepDigits(event.target.value)))}
+      value={withSeparators(shown)}
+      onChange={(event) => change(event.target.value)}
     />
   );
 }
@@ -41,11 +47,11 @@ export function AmountField({ label, ...input }: AmountFieldProps): ReactNode {
 }
 
 /** The main figure of a screen. */
-export function BigAmountField({ label, currency = LOCAL_CURRENCY, ...input }: AmountFieldProps & { currency?: string }): ReactNode {
+export function BigAmountField({ label, currency = LOCAL_CURRENCY, ...input }: AmountFieldProps): ReactNode {
   return (
     <div className={css.bigAmount}>
       <span aria-hidden>{currencySymbol(currency)}</span>
-      <AmountInput {...input} aria-label={label} autoFocus />
+      <AmountInput {...input} currency={currency} aria-label={label} autoFocus />
     </div>
   );
 }

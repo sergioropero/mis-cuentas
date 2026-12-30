@@ -31,6 +31,8 @@ export interface Transaction {
   fromAccountId: string;
   toAccountId: string;
   loanId: string;
+  /** What entered the other account, when it has another currency. */
+  receivedAmount: number | null;
   /** Normalized counterparty name, used to group transactions and match rules. */
   key: string;
 }
@@ -113,8 +115,14 @@ export interface Budget {
   limit: number;
 }
 
+/** Pesos for one unit of the currency on that day. */
+export interface ExchangeRate {
+  date: string;
+  currency: Currency;
+  pesos: number;
+}
+
 export interface Settings {
-  usdRate: number;
   cashCountDays: number;
 }
 
@@ -127,5 +135,6 @@ export interface Ledger {
   subscriptions: Subscription[];
   rules: Rule[];
   budgets: Budget[];
+  rates: ExchangeRate[];
   settings: Settings;
 }

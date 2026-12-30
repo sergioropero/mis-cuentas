@@ -39,6 +39,7 @@ const transaction = z.object({
   fromAccountId: text,
   toAccountId: text,
   loanId: text,
+  receivedAmount: optionalNumber,
   key: text,
 });
 const account = z.object({
@@ -95,7 +96,7 @@ const rule = z.object({
   alias: text,
   dismissed: flag,
 });
-const DEFAULT_SETTINGS = { usdRate: 0, cashCountDays: 15 };
+const DEFAULT_SETTINGS = { cashCountDays: 15 };
 
 export const ledgerSchema = z.object({
   version: z.literal(2),
@@ -110,8 +111,9 @@ export const ledgerSchema = z.object({
   rules: rowsOf(rule),
   categories: rowsOf(z.object({ name: requiredText, icon: text, order: number })),
   budgets: rowsOf(z.object({ category: requiredText, startMonth: text, limit: number })),
+  rates: rowsOf(z.object({ date, currency: requiredText, pesos: z.number().positive() })),
   reviewItems: rowsOf(z.object({ id: requiredText, date: text, sender: text, subject: text, reason: text })),
-  settings: z.object({ usdRate: number, cashCountDays: z.number().catch(DEFAULT_SETTINGS.cashCountDays) }).catch(DEFAULT_SETTINGS),
+  settings: z.object({ cashCountDays: z.number().catch(DEFAULT_SETTINGS.cashCountDays) }).catch(DEFAULT_SETTINGS),
 });
 
 type ParsedLedger = z.output<typeof ledgerSchema>;

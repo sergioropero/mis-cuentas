@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { aBalance, aLedger, anAccount, aStatement, aTransaction, BANCOLOMBIA, NEQUI, TODAY } from '../testing/builders';
+import { aBalance, aLedger, anAccount, aRate, aStatement, aTransaction, BANCOLOMBIA, NEQUI, TODAY } from '../testing/builders';
 import { overviewOf } from './overview';
 
 it('matches the figures of the approved design', () => {
@@ -34,9 +34,9 @@ it('keeps other currencies apart', () => {
   const ledger = aLedger({
     accounts: [NEQUI, dollars],
     balances: [aBalance('Nequi', 1000, '01 08:00'), aBalance('dollars', 50, '01 08:00')],
-    settings: { usdRate: 4000, cashCountDays: 15 },
+    rates: [aRate('USD', 4000, '2027-01-14')],
   });
-  expect(overviewOf(ledger, TODAY)).toMatchObject({ available: 1000, otherCurrencies: { USD: 50 } });
+  expect(overviewOf(ledger, TODAY)).toMatchObject({ available: 1000, otherCurrencies: [{ currency: 'USD', amount: 50, pesos: 200000 }] });
 });
 it('does not count invested money as available', () => {
   const ledger = aLedger({

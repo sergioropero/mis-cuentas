@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 import { useLedger } from '../../data/LedgerProvider';
+import type { AppLedger } from '../../data/ledgerSchema';
 import { accountBalance } from '../../domain/balances';
 import { type CardStatus, cardStatus } from '../../domain/cards';
+import { LOCAL_CURRENCY } from '../../domain/money';
+import { toPesos } from '../../domain/rates';
 import type { Account } from '../../domain/types';
 import { Amount } from '../../ui/Amount';
 import { dueText } from '../../ui/dueText';
@@ -55,8 +58,14 @@ function balanceNote(account: Account, adjustedOn: string | undefined): string {
   return `${account.kind === 'cash' ? 'Contado' : 'Ajustada'} el ${formatDay(adjustedOn)}`;
 }
 
+/** What the money of another currency is worth today. */
+function pesosDetail(account: Account, amount: number, ledger: AppLedger, today: string) {
+  const pesos = account.currency === LOCAL_CURRENCY ? null : toPesos(ledger, { amount, currency: account.currency }, today);
+  return pesos === null ? [] : [{ label: 'En pesos, hoy', value: <Amount value={pesos} /> }];
+}
+
 function BalanceCard({ account }: { account: Account }) {
-  const { ledger } = useLedger();
+  const { ledger, today } = useLedger();
   const balance = accountBalance(account, ledger);
   const { color, name, currency, expectedInterest, interestPayout } = account;
   const interest =
@@ -73,7 +82,7 @@ function BalanceCard({ account }: { account: Account }) {
       color={color}
       title={name}
       value={balance ? <Amount value={balance.amount} currency={currency} /> : 'Falta el saldo'}
-      details={interest}
+      details={[...pesosDetail(account, balance?.amount ?? 0, ledger, today), ...interest]}
       footer={kindLabel(account, balance?.estimated)}
       note={balanceNote(account, balance?.adjustedOn)}
     />

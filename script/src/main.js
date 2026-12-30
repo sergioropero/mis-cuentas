@@ -13,7 +13,7 @@ const HISTORY_LOAD_DAYS = 90;
 const SYNC_FUNCTIONS = ['syncRecentEmails', 'sincronizar'];
 
 function install() {
-  const { ensureSheets, settingsStore, migration } = createContainer();
+  const { ensureSheets, settingsStore, migration, exchangeRates } = createContainer();
   const isNewSheet = !SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.transactions.name);
   ensureSheets();
   if (isNewSheet) {
@@ -25,6 +25,7 @@ function install() {
     ].forEach(([key, value]) => settingsStore.save(key, value));
     migration.seed();
   }
+  exchangeRates.refresh();
   ensureTokens();
   scheduleSync();
   console.log('Ready. Fill in the Config tab and run loadHistory().');
@@ -54,9 +55,10 @@ function syncRecentEmails() {
 }
 
 function syncEmails(days, prepare = () => {}) {
-  const { lock, settingsStore, createEmailSync } = createContainer();
+  const { lock, settingsStore, exchangeRates, createEmailSync } = createContainer();
   return lock.run(() => {
     ensure(settingsStore.isCurrentVersion(), 'Falta ejecutar migrate() en el script');
+    exchangeRates.refresh();
     const emailSync = createEmailSync();
     prepare(emailSync);
     return emailSync.run(days);

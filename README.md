@@ -17,13 +17,15 @@ Bank notifications ► Shortcuts┘        ▲
 - **`script/`**: Google Apps Script. Reads the emails, joins the different alerts about the same money, stores them, and answers the app.
 - **`app/`**: installable web app (React, TypeScript, Vite). Works offline: changes are shown at once and sent when there is a connection.
 
+The value of the dollar and the euro comes from a `GOOGLEFINANCE` formula in the same sheet, so the script never talks to any other service. It keeps one rate per day, and each purchase is converted with the rate of its day.
+
 Tokens, names, keys and transactions live in the owner's Google account and phone. None of them belong in this repository, and every value in the tests is made up.
 
 ## Structure
 
 | Folder | Responsibility | Knows about |
 | --- | --- | --- |
-| `app/src/domain` | Money rules: balances, cards, budgets, loans, calendar, suggestions. Pure functions. | Nothing else |
+| `app/src/domain` | Money rules: balances, cards, exchange rates, budgets, loans, calendar, suggestions. Pure functions. | Nothing else |
 | `app/src/data` | Commands, sync engine, storage and script client. | `domain` |
 | `app/src/ui` | Reusable components, formats and preferences. | `domain` for dates and money |
 | `app/src/features` | One folder per screen. | All of the above |

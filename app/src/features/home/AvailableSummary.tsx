@@ -35,7 +35,8 @@ function Warnings({ overview: { accountsWithoutBalance: missing, unconverted } }
       )}
       {unconverted > 0 && (
         <p className={`${text.note} ${text.warning} ${css.warning}`}>
-          {pluralize(unconverted, 'compra', 'compras')} en otra moneda sin sumar. <Link to={paths.settings}>Escribe la tasa</Link>
+          {pluralize(unconverted, 'compra', 'compras')} sin sumar: falta la tasa de su moneda.{' '}
+          <Link to={paths.currencies}>Ver divisas</Link>
         </p>
       )}
     </>
@@ -63,7 +64,7 @@ const PocketMouth = () => (
   </svg>
 );
 
-function PocketNotes({ overview: { debt, invested }, others }: { overview: Overview; others: Pocket['others'] }) {
+function PocketNotes({ overview: { debt, invested, otherCurrencies }, others }: { overview: Overview; others: Pocket['others'] }) {
   return (
     <div className={css.notes}>
       {others.count > 0 && (
@@ -81,6 +82,18 @@ function PocketNotes({ overview: { debt, invested }, others }: { overview: Overv
           <Amount value={invested} /> invertidos, aparte
         </p>
       )}
+      {otherCurrencies
+        .filter(({ amount }) => amount !== 0)
+        .map(({ currency, amount, pesos }) => (
+          <p key={currency}>
+            <Amount value={amount} currency={currency} /> aparte
+            {pesos !== null && (
+              <>
+                , unos <Amount value={pesos} />
+              </>
+            )}
+          </p>
+        ))}
     </div>
   );
 }

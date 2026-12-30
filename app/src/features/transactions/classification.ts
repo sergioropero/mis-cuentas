@@ -88,8 +88,10 @@ export function initialClassification(transaction: Transaction, ledger: AppLedge
   };
 }
 
+/** Only in the same currency: an exchange also needs to know how much entered. */
 export function accountOptions(transaction: Transaction, type: TransactionType, accounts: Account[]): Account[] {
-  const isCandidate = (account: Account) => (account.kind === 'card') === (type === 'cardPayment');
+  const currency = accounts.find((account) => account.id === transaction.accountId)?.currency;
+  const isCandidate = (account: Account) => (account.kind === 'card') === (type === 'cardPayment') && account.currency === currency;
   return accounts.filter((account) => account.id !== transaction.accountId && !account.archived && isCandidate(account));
 }
 

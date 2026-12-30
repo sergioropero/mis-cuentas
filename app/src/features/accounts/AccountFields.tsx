@@ -122,7 +122,12 @@ export function AccountFields(props: AccountFieldsProps) {
         autoComplete="off"
       />
       {isNew && (
-        <AmountField label={OPENING_LABELS[kind]} value={draft.openingAmount} onChange={(openingAmount) => onChange({ openingAmount })} />
+        <AmountField
+          label={OPENING_LABELS[kind]}
+          value={draft.openingAmount}
+          currency={draft.currency}
+          onChange={(openingAmount) => onChange({ openingAmount })}
+        />
       )}
       {isNew && (kind === 'bank' || kind === 'card') && (
         <SelectField label="Moneda" value={draft.currency} options={CURRENCIES} onChange={(currency) => onChange({ currency })} />

@@ -1,4 +1,15 @@
-import type { Account, AccountKind, Balance, Ledger, Loan, Statement, Subscription, Transaction, TransactionType } from '../domain/types';
+import type {
+  Account,
+  AccountKind,
+  Balance,
+  ExchangeRate,
+  Ledger,
+  Loan,
+  Statement,
+  Subscription,
+  Transaction,
+  TransactionType,
+} from '../domain/types';
 
 /** Every value in the tests is made up. */
 export const TODAY = '2027-01-15 12:00';
@@ -68,6 +79,7 @@ export function aTransaction(
     fromAccountId,
     toAccountId,
     loanId: '',
+    receivedAmount: null,
     key: counterparty.toUpperCase(),
     ...overrides,
   };
@@ -90,6 +102,8 @@ export const aStatement = (overrides: Partial<Statement> = {}): Statement => ({
   paid: false,
   ...overrides,
 });
+
+export const aRate = (currency: string, pesos: number, date: string): ExchangeRate => ({ currency, pesos, date });
 
 export const aLoan = (overrides: Partial<Loan> = {}): Loan => ({
   id: 'loan',
@@ -123,6 +137,7 @@ export const aLedger = (overrides: Partial<Ledger> = {}): Ledger => ({
   subscriptions: [],
   rules: [],
   budgets: [],
-  settings: { usdRate: 0, cashCountDays: 15 },
+  rates: [],
+  settings: { cashCountDays: 15 },
   ...overrides,
 });

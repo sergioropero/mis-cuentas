@@ -1,5 +1,6 @@
 import { addMonths, dayInMonth, dayNumberOf, dayOf, daysBetween, monthOf } from './dates';
-import { sum, toPesos } from './money';
+import { sum } from './money';
+import { toPesos } from './rates';
 import { byOldest, hasNamedCounterparty, isAccepted, isPurchase } from './transactions';
 import type { Ledger, Subscription, Transaction } from './types';
 
@@ -60,7 +61,7 @@ export function subscriptionTotals(ledger: Ledger, today: string): SubscriptionT
   const priced = subscriptionStatuses(ledger, today).map(({ subscription, charge }) => ({
     charged: charge !== null,
     // The last charge is the current price.
-    pesos: toPesos((charge ?? subscription).amount, (charge ?? subscription).currency, ledger.settings.usdRate),
+    pesos: toPesos(ledger, charge ?? subscription, charge?.date ?? today),
   }));
   return {
     monthly: sum(priced.map(({ pesos }) => pesos ?? 0)),

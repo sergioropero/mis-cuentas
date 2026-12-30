@@ -10,6 +10,7 @@ import { AccountsScreen } from './features/accounts/AccountsScreen';
 import { BalanceScreen } from './features/accounts/BalanceScreen';
 import { CloseInvestmentScreen } from './features/accounts/CloseInvestmentScreen';
 import { CalendarScreen } from './features/calendar/CalendarScreen';
+import { CurrenciesScreen } from './features/currencies/CurrenciesScreen';
 import { HomeScreen } from './features/home/HomeScreen';
 import { LoanScreen } from './features/loans/LoanScreen';
 import { LoansScreen } from './features/loans/LoansScreen';
@@ -72,6 +73,7 @@ export function AppRoutes() {
       <Route path={paths.newLoan} element={<NewLoanScreen />} />
       <Route path="/loans/:id" element={<LoanScreen />} />
       <Route path="/loans/:id/repay" element={<RepayLoanScreen />} />
+      <Route path={paths.currencies} element={<CurrenciesScreen />} />
       <Route path={paths.review} element={<ReviewScreen />} />
       <Route path={paths.more} element={<MoreScreen />} />
       <Route path={paths.settings} element={<SettingsScreen />} />

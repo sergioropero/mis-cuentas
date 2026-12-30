@@ -7,7 +7,7 @@ import { describeTransaction } from './describeTransaction';
 
 export function TransactionRow({ transaction, viewedFrom }: { transaction: Transaction; viewedFrom?: string }) {
   const { ledger, state } = useLedger();
-  const { icon, title, detail, sign, tone } = describeTransaction(transaction, ledger, viewedFrom);
+  const { icon, title, detail, money, sign, tone } = describeTransaction(transaction, ledger, viewedFrom);
   const isPending = state.queue.some(({ command }) => 'id' in command && command.id === transaction.id);
   return (
     <Row
@@ -16,7 +16,7 @@ export function TransactionRow({ transaction, viewedFrom }: { transaction: Trans
       title={title}
       tone={tone}
       detail={isPending ? `${detail}, pendiente` : detail}
-      value={<Amount value={(sign || 1) * transaction.amount} currency={transaction.currency} signed={sign > 0} />}
+      value={<Amount value={(sign || 1) * money.amount} currency={money.currency} signed={sign > 0} />}
     />
   );
 }

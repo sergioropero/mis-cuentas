@@ -8,9 +8,10 @@ const withCents = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maxi
 const oneDecimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const ROUNDS_TO_A_MILLION = 999500;
 
-export const currencySymbol = (currency: string) => (currency === LOCAL_CURRENCY ? '$' : `${currency === 'USD' ? 'US$' : currency} `);
+const SYMBOLS: Record<string, string> = { [LOCAL_CURRENCY]: '$', USD: 'US$ ', EUR: '€' };
+export const currencySymbol = (currency: string) => SYMBOLS[currency] ?? `${currency} `;
 
-/** $1.250.000, −$18.000, US$ 20,00 */
+/** $1.250.000, −$18.000, US$ 20,00, €20,00 */
 export function formatMoney(amount: number, currency = LOCAL_CURRENCY): string {
   const formatter = currency === LOCAL_CURRENCY ? wholeNumber : withCents;
   return `${amount < 0 ? '−' : ''}${currencySymbol(currency)}${formatter.format(Math.abs(amount))}`;

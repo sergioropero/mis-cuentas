@@ -30,6 +30,7 @@ const add = (
     category?: string;
     otherAccountId?: string;
     loanId?: string;
+    receivedAmount?: number;
   },
 ): Command => ({
   action: 'addTransaction',
@@ -114,7 +115,7 @@ const COMMANDS: Command[] = [
     purchaseGoal: 10,
     goalPeriod: 'calendarMonth',
   },
-  { action: 'saveSetting', name: 'usdRate', value: 4100 },
+  { action: 'saveSetting', name: 'cashCountDays', value: 20 },
   { action: 'deleteTransaction', id: manualId(6) },
   add('L1', 30, { type: 'sent', accountId: 'Bancolombia', amount: 200000, counterparty: 'Laura', category: 'Transferencias' }),
   { action: 'saveLoan', id: loanId(1), person: 'Laura', amount: 0, date: moment(), transactionId: manualId('L1') },
@@ -136,6 +137,23 @@ const COMMANDS: Command[] = [
     alias: '',
     remember: false,
   },
+  {
+    ...savings,
+    currency: 'EUR',
+    action: 'saveAccount',
+    id: 'account-euros001',
+    name: 'Global66 euros',
+    kind: 'bank',
+    color: 'blue',
+    keys: [],
+  },
+  add('E1', 12, {
+    type: 'ownTransfer',
+    accountId: 'Global66',
+    otherAccountId: 'account-euros001',
+    amount: 2300000,
+    receivedAmount: 500.25,
+  }),
   { ...music, amount: 23900 },
   { ...music, amount: 26900, status: 'cancelled' },
 ];

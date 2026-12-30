@@ -1,13 +1,24 @@
 import { useLedger } from '../../data/LedgerProvider';
 import { totalOwedToMe } from '../../domain/loans';
+import { rateOn } from '../../domain/rates';
 import { subscriptionTotals } from '../../domain/subscriptions';
 import { paths } from '../../paths';
 import { Amount } from '../../ui/Amount';
-import { pluralize } from '../../ui/format';
+import { currencyName, FOREIGN_CURRENCIES } from '../../ui/currencies';
+import { formatMoney, pluralize } from '../../ui/format';
 import { Header } from '../../ui/Header';
 import { Row } from '../../ui/Row';
 import { Screen } from '../../ui/Screen';
 import text from '../../ui/text.module.css';
+
+function CurrenciesRow() {
+  const { ledger, today } = useLedger();
+  const values = FOREIGN_CURRENCIES.flatMap((currency) => {
+    const rate = rateOn(ledger, currency, today);
+    return rate ? `${currencyName(currency).title} ${formatMoney(rate.pesos)}` : [];
+  });
+  return <Row icon="currencies" title="Divisas" detail={values.join(', ') || 'Cuánto valen el dólar y el euro'} to={paths.currencies} />;
+}
 
 function PlanningRows() {
   const { ledger, today } = useLedger();
@@ -54,10 +65,11 @@ export function MoreScreen() {
       <Header title="Más" />
       <div>
         <PlanningRows />
+        <CurrenciesRow />
         {cash && (
           <Row icon="cash" title="Contar efectivo" detail="Compara tus billetes con lo calculado" to={paths.writeBalance(cash.id)} />
         )}
-        <Row icon="settings" title="Ajustes" detail="Tema, conexión y dólar" to={paths.settings} />
+        <Row icon="settings" title="Ajustes" detail="Tema y conexión" to={paths.settings} />
       </div>
     </Screen>
   );

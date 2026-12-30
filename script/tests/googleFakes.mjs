@@ -26,9 +26,14 @@ class FakeRange {
     return this;
   }
   getValues() {
-    return this.rows
-      .slice(this.row - 1, this.row - 1 + this.height)
-      .map((cells) => Array.from({ length: this.width }, (_, index) => cells[this.column - 1 + index] ?? ''));
+    return Array.from({ length: this.height }, (_, row) =>
+      Array.from({ length: this.width }, (_, column) => this.rows[this.row - 1 + row]?.[this.column - 1 + column] ?? ''),
+    );
+  }
+  /** Google answers with the rate, or with an error text when it has none. */
+  setFormula(formula) {
+    const currency = /CURRENCY:(\w{3})COP/.exec(formula)[1];
+    return this.setValues([[this.quotes[currency] ?? '#N/A']]);
   }
   clearContent() {
     this.rows.splice(this.row - 1, this.height);
@@ -43,6 +48,9 @@ class FakeRange {
 
 class FakeSheet {
   rows = [];
+  constructor(quotes) {
+    this.quotes = quotes;
+  }
   getLastRow() {
     return this.rows.length;
   }
@@ -51,7 +59,7 @@ class FakeSheet {
     this.rows.splice(row - 1, 1);
   }
   getRange(row, column, height, width) {
-    return new FakeRange(this.rows, row, column, height, width);
+    return Object.assign(new FakeRange(this.rows, row, column, height, width), { quotes: this.quotes });
   }
 }
 
@@ -62,6 +70,8 @@ function formatDate(date, _zone, pattern) {
 
 export function createGoogle(emails = {}) {
   const sheets = {};
+  /** Pesos for one unit of a currency, as Google Finance would answer. */
+  const quotes = {};
   const properties = {};
   const events = {};
   const triggers = [];
@@ -72,7 +82,7 @@ export function createGoogle(emails = {}) {
     SpreadsheetApp: {
       getActiveSpreadsheet: () => ({
         getSheetByName: (name) => sheets[name] ?? null,
-        insertSheet: (name) => (sheets[name] = new FakeSheet()),
+        insertSheet: (name) => (sheets[name] = new FakeSheet(quotes)),
       }),
     },
     PropertiesService: {
@@ -116,7 +126,7 @@ export function createGoogle(emails = {}) {
   const script = vm.createContext(services);
   vm.runInContext(`${bundle()}\nglobalThis.exported = { ${EXPORTS.join(', ')} };`, script);
   const repository = new script.exported.SheetRepository(services.SpreadsheetApp.getActiveSpreadsheet());
-  return { script, emails, sheets, properties, events, triggers, lock, repository };
+  return { script, emails, sheets, quotes, properties, events, triggers, lock, repository };
 }
 
 const encode = (content) => Buffer.from(content).toString('base64url');

@@ -11,6 +11,8 @@ export const paths = {
   confirmRepayment: (id: string, loanId: string) => `/transactions/${encodeURIComponent(id)}?repays=${encodeURIComponent(loanId)}`,
   add: '/add',
   addTo: (accountId: string) => `/add?account=${encodeURIComponent(accountId)}`,
+  /** Opens a transfer between accounts ready to write how much was exchanged. */
+  exchangeTo: (accountId: string) => `/add?exchange=${encodeURIComponent(accountId)}`,
   calendar: '/calendar',
   accounts: '/accounts',
   newAccount: '/accounts/new',
@@ -26,6 +28,7 @@ export const paths = {
   newLoan: '/loans/new',
   loan: (id: string) => `/loans/${encodeURIComponent(id)}`,
   repayLoan: (id: string) => `/loans/${encodeURIComponent(id)}/repay`,
+  currencies: '/currencies',
   review: '/review',
   more: '/more',
   settings: '/settings',

@@ -1,8 +1,9 @@
 import { balanceAdjustments } from './balances';
 import { dayOf, monthOf } from './dates';
-import { LOCAL_CURRENCY, sum, toPesos } from './money';
+import { LOCAL_CURRENCY, sum } from './money';
+import { toPesos } from './rates';
 import { isExpense, isIncome } from './transactions';
-import type { Ledger } from './types';
+import type { Ledger, Transaction } from './types';
 
 /** Category names are user-facing content, so they stay in Spanish. */
 export const UNCATEGORIZED = 'Sin categoría';
@@ -24,8 +25,9 @@ export interface MonthSummary {
 }
 
 function reportedExpenses(ledger: Ledger): Expense[] {
-  return ledger.transactions.filter(isExpense).flatMap(({ date, category, amount, currency }) => {
-    const pesos = toPesos(amount, currency, ledger.settings.usdRate);
+  return ledger.transactions.filter(isExpense).flatMap((transaction) => {
+    const { date, category, currency } = transaction;
+    const pesos = toPesos(ledger, transaction, date);
     return pesos === null ? [] : [{ date, category: category || UNCATEGORIZED, amount: pesos, estimated: currency !== LOCAL_CURRENCY }];
   });
 }
@@ -52,7 +54,7 @@ export const spentByDay = (ledger: Ledger) => totalsBy(expensesOf(ledger), (expe
 export function summarizeMonth(ledger: Ledger, month: string): MonthSummary {
   const expenses = expensesOf(ledger).filter((expense) => monthOf(expense.date) === month);
   const inMonth = ledger.transactions.filter((transaction) => monthOf(transaction.date) === month);
-  const inPesos = ({ amount, currency }: { amount: number; currency: string }) => toPesos(amount, currency, ledger.settings.usdRate);
+  const inPesos = (transaction: Transaction) => toPesos(ledger, transaction, transaction.date);
   return {
     spent: sum(expenses.map((expense) => expense.amount)),
     income: sum(inMonth.filter(isIncome).map((transaction) => inPesos(transaction) ?? 0)),

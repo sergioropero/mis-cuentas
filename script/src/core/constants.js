@@ -2,6 +2,7 @@ const DATA_VERSION = '2';
 const TIME_ZONE = 'America/Bogota';
 const MS_PER_DAY = 864e5;
 const LOCAL_CURRENCY = 'COP';
+const FOREIGN_CURRENCIES = ['USD', 'EUR'];
 
 /** Account ids are the names already used in the sheet history. */
 const ACCOUNT = {

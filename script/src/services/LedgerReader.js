@@ -27,7 +27,8 @@ class LedgerReader {
       categories: table('categories'),
       budgets: table('budgets'),
       rules: table('rules'),
-      settings: { usdRate: this.settings.usdRate, cashCountDays: this.settings.cashCountDays },
+      rates: table('rates').filter((rate) => rate.date >= since),
+      settings: { cashCountDays: this.settings.cashCountDays },
     };
   }
 

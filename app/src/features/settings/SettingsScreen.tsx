@@ -6,7 +6,6 @@ import { type Theme, usePreferences } from '../../ui/PreferencesProvider';
 import { Screen } from '../../ui/Screen';
 import { ConnectionSection } from './ConnectionSection';
 import { DisconnectButton } from './DisconnectButton';
-import { UsdRateSection } from './UsdRateSection';
 
 const THEME_OPTIONS: Option<Theme>[] = [
   ['dark', 'Oscuro'],
@@ -21,7 +20,6 @@ export function SettingsScreen() {
       <Header title="Ajustes" backTo={paths.more} />
       <ConnectionSection />
       <ChoiceChips title="Tema" titleVisible options={THEME_OPTIONS} value={theme} onChange={(value) => change({ theme: value })} />
-      <UsdRateSection />
       <div className={layout.footer}>
         <DisconnectButton />
       </div>

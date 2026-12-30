@@ -1,5 +1,4 @@
 const EDITABLE_SETTINGS = {
-  usdRate: { key: SETTING.USD_RATE, validate: (value) => Validate.nonNegativeAmount(value) },
   cashCountDays: {
     key: SETTING.CASH_COUNT_DAYS,
     validate: (value) => {

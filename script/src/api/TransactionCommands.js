@@ -34,19 +34,22 @@ class TransactionCommands {
       status: 'ok',
       note: Validate.text(request.note, 200),
       loanId: '',
+      receivedAmount: null,
     };
     const movesBetweenOwnAccounts = type === 'ownTransfer' || type === 'cardPayment';
     const transaction = movesBetweenOwnAccounts ? this.betweenOwnAccounts(base, account, request) : this.withOthers(base, request);
     this.repository.append('transactions', [transaction]);
   }
 
-  betweenOwnAccounts(base, account, { otherAccountId }) {
+  betweenOwnAccounts(base, account, { otherAccountId, receivedAmount }) {
     const other = this.lookup.account(otherAccountId);
     ensure(other.id !== account.id, 'Elige dos cuentas distintas');
-    ensure(other.currency === account.currency, 'Las dos cuentas deben tener la misma moneda');
+    const isCurrencyExchange = other.currency !== account.currency;
+    ensure(!isCurrencyExchange || base.type === 'ownTransfer', 'Las dos cuentas deben tener la misma moneda');
     ensure(base.type !== 'cardPayment' || other.kind === 'card', 'Elige la tarjeta que pagaste');
     const transaction = {
       ...base,
+      receivedAmount: isCurrencyExchange ? Validate.positiveAmount(receivedAmount) : null,
       destination: base.type === 'cardPayment' ? other.id : '',
       counterparty: base.counterparty || `A mi ${other.name}`,
     };
@@ -76,6 +79,7 @@ class TransactionCommands {
 
   classify(request) {
     const transaction = this.lookup.transaction(request.id);
+    ensure(transaction.receivedAmount === null, 'Es un cambio de moneda: elimínalo y agrégalo de nuevo');
     const direction = directionOf(transaction) || DIRECTION.OUT;
     const type = Validate.oneOf(request.type, allowedTypes(direction), 'Ese tipo no corresponde a este movimiento');
     ensure(!LOAN_RELATED_TYPES.includes(type), 'Usa la acción propia de ese tipo');
@@ -104,8 +108,10 @@ class TransactionCommands {
 
   withChosenAccount(transaction, type, otherAccountId = '') {
     if (otherAccountId) {
-      this.lookup.account(otherAccountId);
+      const other = this.lookup.account(otherAccountId);
       ensure(otherAccountId !== transaction.accountId, 'Elige otra cuenta');
+      const { currency } = this.lookup.account(transaction.accountId);
+      ensure(other.currency === currency, 'Las dos cuentas deben tener la misma moneda');
     }
     if (type !== 'cardPayment') return { transaction, otherAccountId };
     const destination = otherAccountId || transaction.destination;

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { aBalance, aLedger, aStatement, aTransaction, CARD, OTHER_CARD, TODAY } from '../testing/builders';
+import { aBalance, aLedger, aRate, aStatement, aTransaction, CARD, OTHER_CARD, TODAY } from '../testing/builders';
 import { cardStatus } from './cards';
 import { summarizeMonth } from './spending';
 import type { Transaction } from './types';
@@ -54,7 +54,7 @@ it('estimates dollars with the rate, or reports them when it is missing', () => 
   const ledger = aLedger({ statements: [aStatement()], transactions: [purchase(20, '14 08:00', { currency: 'USD' })] });
   expect(cardStatus(CARD, ledger, TODAY)).toMatchObject({ debt: 890300, unconverted: 1 });
   expect(summarizeMonth(ledger, '2027-01')).toMatchObject({ spent: 0, unconverted: 1 });
-  ledger.settings.usdRate = 4000;
+  ledger.rates = [aRate('USD', 4000, '2027-01-14')];
   expect(cardStatus(CARD, ledger, TODAY)).toMatchObject({ debt: 970300, estimated: true, unconverted: 0 });
   expect(summarizeMonth(ledger, '2027-01')).toMatchObject({ spent: 80000, estimated: true });
 });

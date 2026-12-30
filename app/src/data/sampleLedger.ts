@@ -25,9 +25,14 @@ const BALANCES: [accountId: string, amount: number][] = [
   ['Nequi', 183400],
   ['Lulo', 1200000],
   ['Global66', 540000],
+  ['sample-euros', 1200],
   ['Efectivo', 180000],
   ['sample-investment', 3000000],
   ['TC Bancolombia', 318600],
+];
+const RATES: [currency: string, pesos: number[]][] = [
+  ['USD', [3748, 3755, 3755, 3731, 3719, 3726, 3712]],
+  ['EUR', [4362, 4370, 4370, 4381, 4366, 4390, 4398]],
 ];
 const LOAN_ID = 'sample-loan';
 type TransactionRow = [
@@ -81,6 +86,7 @@ function sampleTransaction(
     fromAccountId,
     toAccountId,
     loanId: type === 'loanRepayment' ? LOAN_ID : '',
+    receivedAmount: null,
     key: counterpartyKey(counterparty),
   };
 }
@@ -109,6 +115,7 @@ function sampleAccounts(today: string): Account[] {
     account('Nequi', 'bank', 'purple', { source: 'correo y notificaciones' }),
     account('Lulo', 'bank', 'lime'),
     account('Global66', 'bank', 'blue'),
+    account('sample-euros', 'bank', 'blue', { name: 'Global66 euros', currency: 'EUR', source: 'manual' }),
     account('Efectivo', 'cash', 'green', { source: 'manual' }),
     account('sample-investment', 'investment', 'turquoise', {
       name: 'Inversión Virtual',
@@ -184,5 +191,6 @@ export const sampleLedger = (today: string): AppLedger => ({
       reason: 'Formato desconocido',
     },
   ],
-  settings: { usdRate: 0, cashCountDays: 15 },
+  rates: RATES.flatMap(([currency, rates]) => rates.map((pesos, index) => ({ currency, pesos, date: addDays(today, index - 6) }))),
+  settings: { cashCountDays: 15 },
 });

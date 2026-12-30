@@ -3,11 +3,15 @@ import { Link } from 'react-router-dom';
 import { useLedger } from '../../data/LedgerProvider';
 import { balanceAdjustments } from '../../domain/balances';
 import { cardStatus } from '../../domain/cards';
+import { LOCAL_CURRENCY } from '../../domain/money';
+import { averageCost, rateOn } from '../../domain/rates';
 import { byNewest } from '../../domain/transactions';
 import type { Account, AccountKind } from '../../domain/types';
 import { paths } from '../../paths';
 import { Amount } from '../../ui/Amount';
 import { Button } from '../../ui/Button';
+import { currencyName } from '../../ui/currencies';
+import { formatDay, formatMoney } from '../../ui/format';
 import { Header } from '../../ui/Header';
 import { Screen } from '../../ui/Screen';
 import { Section } from '../../ui/Section';
@@ -64,6 +68,31 @@ function LastAdjustment({ account }: { account: Account }) {
   );
 }
 
+/** How much the currency is worth, and what it cost when it was bought. */
+function CurrencyDetails({ account }: { account: Account }) {
+  const { ledger, today } = useLedger();
+  const rate = rateOn(ledger, account.currency, today);
+  const cost = averageCost(account, ledger);
+  const { one, many } = currencyName(account.currency);
+  return (
+    <div>
+      {rate && (
+        <p className={text.note}>
+          Un {one} vale {formatMoney(rate.pesos)} al {formatDay(rate.date)}.
+        </p>
+      )}
+      {cost !== null && (
+        <p className={text.note}>
+          En los cambios que anotaste, cada {one} te costó {formatMoney(cost)}.
+        </p>
+      )}
+      <Link className={text.link} to={paths.exchangeTo(account.id)}>
+        Pasar plata a {many}
+      </Link>
+    </div>
+  );
+}
+
 function AccountTransactions({ account }: { account: Account }) {
   const { ledger } = useLedger();
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -101,6 +130,7 @@ function AccountDetail({ account }: { account: Account }) {
         <AccountCard account={account} />
       </div>
       <AccountActions account={account} />
+      {!isCard && account.currency !== LOCAL_CURRENCY && <CurrencyDetails account={account} />}
       {isCard && <CardStatement account={account} />}
       {isCard && <PurchaseGoalPanel card={account} />}
       {account.source && (

@@ -5,6 +5,7 @@ import { newId } from '../../data/commands';
 import { useLedger } from '../../data/LedgerProvider';
 import { accountBalance } from '../../domain/balances';
 import { cardStatus } from '../../domain/cards';
+import { roundToCents } from '../../domain/money';
 import type { Account } from '../../domain/types';
 import { paths } from '../../paths';
 import { Amount } from '../../ui/Amount';
@@ -90,7 +91,7 @@ function BalanceForm({ account }: { account: Account }) {
   const wording = wordingFor(account);
   const isCard = account.kind === 'card';
   const expected = isCard ? cardStatus(account, ledger, today).debt : (accountBalance(account, ledger)?.amount ?? null);
-  const difference = amount === null || expected === null ? 0 : Math.round(amount - expected);
+  const difference = amount === null || expected === null ? 0 : roundToCents(amount - expected);
 
   const save = () => {
     if (amount === null) return;

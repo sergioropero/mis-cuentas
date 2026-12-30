@@ -23,7 +23,7 @@ describe('account form', () => {
     expect(draftError(aDraft({ kind: 'card', cutoffDay: '32' }), { ledger })).toMatch(/1 a 31/);
     expect(draftError(aDraft({ kind: 'card', purchaseGoal: '51' }), { ledger })).toMatch(/1 a 50/);
     expect(draftError(aDraft({ kind: 'card', purchaseGoal: '10', goalPeriod: 'billingCycle' }), { ledger })).toMatch(/día de corte/);
-    expect(draftError(aDraft({ kind: 'investment', currency: 'EUR' }), { ledger })).toMatch(/Primero crea/);
+    expect(draftError(aDraft({ kind: 'investment', currency: 'USD' }), { ledger })).toMatch(/Primero crea/);
     expect(draftError(aDraft({}), { ledger })).toBeNull();
   });
 

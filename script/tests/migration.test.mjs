@@ -61,7 +61,7 @@ test('keeps everything, finds where the money went and can be repeated', () => {
   );
   assert.ok(transactions.every((transaction) => transaction.note === 'mi nota'));
   assert.equal(repository.all('accountKeys').length, 3);
-  assert.equal(sheets.Movimientos.rows[0].length, 14);
+  assert.equal(sheets.Movimientos.rows[0].length, 15);
   assert.deepEqual(
     triggers.map((trigger) => trigger.getHandlerFunction()),
     ['syncRecentEmails'],

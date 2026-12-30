@@ -8,7 +8,7 @@ import { SyncEngine } from './SyncEngine';
 import { sampleLedger } from './sampleLedger';
 
 const connection = { url: 'u', token: 't' };
-const setRate = (value: number): Command => ({ action: 'saveSetting', name: 'usdRate', value });
+const setRate = (value: number): Command => ({ action: 'saveSetting', name: 'cashCountDays', value });
 const network = () => new ApiError('network', 'Sin conexión');
 
 /** A sheet in memory that can be offline or reject a command. */
@@ -49,7 +49,7 @@ async function connected() {
   await engine.start();
   return { api, storage, engine };
 }
-const rateIn = (engine: SyncEngine) => engine.getState().ledger?.settings.usdRate;
+const rateIn = (engine: SyncEngine) => engine.getState().ledger?.settings.cashCountDays;
 
 describe('SyncEngine', () => {
   it('shows a change at once and sends it', async () => {
@@ -83,7 +83,7 @@ describe('SyncEngine', () => {
     api.failure = new ApiError('rejected', 'Revisa el monto');
     engine.run(setRate(-1));
     await vi.waitFor(() => expect(engine.getState().queue[0]?.error).toBe('Revisa el monto'));
-    expect(rateIn(engine)).toBe(0);
+    expect(rateIn(engine)).toBe(15);
     engine.discard(engine.getState().queue[0]!.id);
     expect(engine.getState().queue).toEqual([]);
   });

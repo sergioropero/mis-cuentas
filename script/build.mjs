@@ -25,6 +25,7 @@ const FILES = [
   'services/PaymentReminders',
   'services/EmailSync',
   'services/NotificationInbox',
+  'services/ExchangeRates',
   'services/LedgerReader',
   'services/Migration',
   'api/validation',

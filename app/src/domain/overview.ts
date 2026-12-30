@@ -1,7 +1,15 @@
 import { accountBalance } from './balances';
 import { cardStatus } from './cards';
 import { LOCAL_CURRENCY, roundToCents } from './money';
+import { toPesos } from './rates';
 import type { Account, Ledger } from './types';
+
+export interface ForeignMoney {
+  currency: string;
+  amount: number;
+  /** With the latest rate. Null when there is none. */
+  pesos: number | null;
+}
 
 export interface Overview {
   /** Balances in pesos minus every card debt. */
@@ -9,7 +17,8 @@ export interface Overview {
   inAccounts: number;
   debt: number;
   invested: number;
-  otherCurrencies: Record<string, number>;
+  /** Kept apart: it has to be exchanged before spending it here. */
+  otherCurrencies: ForeignMoney[];
   accountsWithoutBalance: Account[];
   estimated: boolean;
   unconverted: number;
@@ -35,7 +44,7 @@ export function overviewOf(ledger: Ledger, today: string): Overview {
     inAccounts: 0,
     debt: 0,
     invested: 0,
-    otherCurrencies: {},
+    otherCurrencies: [],
     accountsWithoutBalance: [],
     estimated: false,
     unconverted: 0,
@@ -45,7 +54,14 @@ export function overviewOf(ledger: Ledger, today: string): Overview {
   overview.inAccounts = roundToCents(overview.inAccounts);
   overview.debt = roundToCents(overview.debt);
   overview.available = roundToCents(overview.inAccounts - overview.debt);
+  overview.otherCurrencies = overview.otherCurrencies.map((money) => ({ ...money, pesos: toPesos(ledger, money, today) }));
   return overview;
+}
+
+function addForeignMoney(overview: Overview, currency: string, amount: number): void {
+  const existing = overview.otherCurrencies.find((money) => money.currency === currency);
+  if (existing) existing.amount = roundToCents(existing.amount + amount);
+  else overview.otherCurrencies.push({ currency, amount, pesos: null });
 }
 
 function addToOverview(overview: Overview, account: Account, { amount, estimated, unconverted }: Position): void {
@@ -61,7 +77,7 @@ function addToOverview(overview: Overview, account: Account, { amount, estimated
   }
   overview.estimated ||= estimated;
   overview.unconverted += unconverted;
-  if (!isLocal) overview.otherCurrencies[account.currency] = roundToCents((overview.otherCurrencies[account.currency] ?? 0) + amount);
+  if (!isLocal) addForeignMoney(overview, account.currency, amount);
   else if (account.kind === 'card') overview.debt -= amount;
   else overview.inAccounts += amount;
 }
