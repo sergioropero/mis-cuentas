@@ -38,7 +38,8 @@ function createContainer() {
     migration: new Migration({ repository, settingsStore, inbox, clock: systemClock }),
     createNotificationInbox: () => new NotificationInbox({ repository, classifier: createClassifier(), reconciler, clock: systemClock }),
     readLedger: () => new LedgerReader({ repository, settings: settingsStore.load(), clock: systemClock }).read(),
-    ensureSheets: () => Object.keys(SHEETS).forEach((table) => repository.ensureSheet(table)),
+    /** Also names the columns added by a newer version. */
+    ensureSheets: () => Object.keys(SHEETS).forEach((table) => repository.writeHeaders(table)),
     commandHandlers: () => ({
       ...new TransactionCommands(repository).handlers(),
       ...new LoanCommands(repository).handlers(),

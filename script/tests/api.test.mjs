@@ -170,6 +170,29 @@ test('accounts and their keys', () => {
   assert.equal(run({ ...account, archived: true, keys: [] }).accountKeys.length, 1);
 });
 
+test('only cards have a goal of purchases', () => {
+  const { run, fails } = install();
+  const card = { action: 'saveAccount', id: 'TC Davibank', name: 'TC Davibank', kind: 'card', currency: 'COP', purchaseGoal: 10 };
+  const goalOf = (saved, id) => {
+    const { purchaseGoal, goalPeriod } = saved.accounts.find((account) => account.id === id);
+    return [purchaseGoal, goalPeriod];
+  };
+  assert.deepEqual(goalOf(run(card), card.id), [10, 'calendarMonth']);
+  assert.deepEqual(goalOf(run({ ...card, goalPeriod: 'billingCycle' }), card.id), [10, 'billingCycle']);
+  assert.deepEqual(goalOf(run({ ...card, purchaseGoal: null, goalPeriod: 'billingCycle' }), card.id), [null, '']);
+  assert.deepEqual(goalOf(run({ ...card, id: 'Nequi', name: 'Nequi', kind: 'bank' }), 'Nequi'), [null, '']);
+  fails({ ...card, purchaseGoal: 0 }, /1 a 50/);
+  fails({ ...card, goalPeriod: 'week' }, /cómo se cuentan/);
+});
+
+test('installing again names the columns of a newer version', () => {
+  const { script, repository } = install();
+  const headers = repository.ensureSheet('accounts').getRange(1, 1, 1, 15);
+  headers.setValues([Array(15).fill('')]);
+  script.install();
+  assert.deepEqual(headers.getValues()[0].slice(-2), ['metaCompras', 'periodoMeta']);
+});
+
 test('balances can be zero but not empty', () => {
   const { run, fails } = install();
   const balance = { action: 'saveBalance', id: 'balance-00000001', accountId: 'Nequi', date: moment(), amount: 365400 };

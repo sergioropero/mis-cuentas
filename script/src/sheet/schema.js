@@ -86,6 +86,8 @@ const SHEETS = {
       number('expectedInterest', 'intereses'),
       choice('interestPayout', 'pagoIntereses', { atMaturity: 'final', monthly: 'mensual' }),
       text('returnAccountId', 'origen'),
+      number('purchaseGoal', 'metaCompras'),
+      choice('goalPeriod', 'periodoMeta', { calendarMonth: 'mes', billingCycle: 'corte' }),
     ],
   },
   accountKeys: {

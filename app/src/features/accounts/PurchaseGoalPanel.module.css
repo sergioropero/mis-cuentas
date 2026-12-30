@@ -1,0 +1,14 @@
+.stitches {
+  display: flex;
+  gap: 5px;
+  margin: 4px 0;
+}
+.stitches i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.stitches .done {
+  background: var(--accent);
+}

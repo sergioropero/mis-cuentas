@@ -1,4 +1,4 @@
-import type { AccountKind, InterestPayout } from '../../domain/types';
+import type { AccountKind, GoalPeriod, InterestPayout } from '../../domain/types';
 import { AmountField } from '../../ui/AmountField';
 import type { Option } from '../../ui/ChoiceChips';
 import { SelectField, TextField } from '../../ui/fields';
@@ -19,6 +19,10 @@ const CURRENCIES: Option[] = [
 const PAYOUTS: Option<InterestPayout>[] = [
   ['atMaturity', 'Todos al final'],
   ['monthly', 'Cada mes'],
+];
+const GOAL_PERIODS: Option<GoalPeriod>[] = [
+  ['calendarMonth', 'Del 1 al último día del mes'],
+  ['billingCycle', 'De corte a corte'],
 ];
 const OPENING_LABELS: Record<AccountKind, string> = {
   bank: 'Saldo de hoy',
@@ -66,6 +70,29 @@ function CutoffField({ draft, onChange }: AccountFieldsProps) {
   );
 }
 
+/** Some banks do not charge the card fee when enough purchases are made. */
+function PurchaseGoalFields({ draft, onChange }: AccountFieldsProps) {
+  return (
+    <>
+      <TextField
+        label="Compras al mes para no pagar cuota de manejo"
+        inputMode="numeric"
+        value={draft.purchaseGoal}
+        onChange={(goal) => onChange({ purchaseGoal: goal.replace(/\D/g, '').slice(0, 2) })}
+        placeholder="Opcional"
+      />
+      {draft.purchaseGoal && (
+        <SelectField
+          label="El banco las cuenta"
+          value={draft.goalPeriod}
+          options={GOAL_PERIODS}
+          onChange={(period) => onChange({ goalPeriod: period as GoalPeriod })}
+        />
+      )}
+    </>
+  );
+}
+
 function KeysField({ draft, onChange }: AccountFieldsProps) {
   return (
     <TextField
@@ -102,6 +129,7 @@ export function AccountFields(props: AccountFieldsProps) {
       )}
       {kind === 'investment' && <InvestmentFields {...props} />}
       {kind === 'card' && <CutoffField {...props} />}
+      {kind === 'card' && <PurchaseGoalFields {...props} />}
       {kind === 'bank' && <KeysField {...props} />}
     </div>
   );

@@ -55,6 +55,8 @@ const account = z.object({
   expectedInterest: optionalNumber,
   interestPayout: z.enum(['', 'atMaturity', 'monthly']).catch(''),
   returnAccountId: text,
+  purchaseGoal: optionalNumber,
+  goalPeriod: z.enum(['', 'calendarMonth', 'billingCycle']).catch(''),
 });
 const accountKey = z.object({ value: requiredText, kind: z.enum(['key', 'accountNumber']).catch('key'), accountId: text });
 const balance = z.object({ id: requiredText, accountId: text, date, amount: z.number() });

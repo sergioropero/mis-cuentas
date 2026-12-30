@@ -1,5 +1,6 @@
 const ACCOUNT_KINDS = ['bank', 'card', 'cash', 'investment'];
 const MAX_KEYS_PER_ACCOUNT = 20;
+const MAX_PURCHASE_GOAL = 50;
 
 class AccountCommands {
   constructor(repository, reminders) {
@@ -30,6 +31,7 @@ class AccountCommands {
       archived: !!request.archived,
       source: existing?.source ?? 'manual',
       cutoffDay: isBlank(request.cutoffDay) ? null : Validate.dayOfMonth(request.cutoffDay),
+      ...AccountCommands.goalFields(request),
       ...this.investmentFields(request),
     };
     if (existing)
@@ -39,6 +41,17 @@ class AccountCommands {
       );
     if (request.keys) this.replaceKeys(account.id, request.keys);
     this.repository.upsert('accounts', existing, account);
+  }
+
+  /** How many purchases a month free the card from its fee, and how the bank counts the month. */
+  static goalFields({ kind, purchaseGoal, goalPeriod }) {
+    if (kind !== 'card' || isBlank(purchaseGoal)) return { purchaseGoal: null, goalPeriod: '' };
+    const goal = Number(purchaseGoal);
+    ensure(Number.isInteger(goal) && goal >= 1 && goal <= MAX_PURCHASE_GOAL, `La meta va de 1 a ${MAX_PURCHASE_GOAL} compras`);
+    return {
+      purchaseGoal: goal,
+      goalPeriod: Validate.oneOf(goalPeriod || 'calendarMonth', ['calendarMonth', 'billingCycle'], 'Elige cómo se cuentan las compras'),
+    };
   }
 
   investmentFields(request) {

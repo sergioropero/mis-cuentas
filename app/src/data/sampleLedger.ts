@@ -95,6 +95,8 @@ function sampleAccounts(today: string): Account[] {
     expectedInterest: null,
     interestPayout: '',
     returnAccountId: '',
+    purchaseGoal: null,
+    goalPeriod: '',
     ...overrides,
   });
   const accounts = [
@@ -112,7 +114,7 @@ function sampleAccounts(today: string): Account[] {
       returnAccountId: 'Bancolombia',
     }),
     account('TC Bancolombia', 'card', 'gray', { cutoffDay: 30 }),
-    account('TC Davibank', 'card', 'red'),
+    account('TC Davibank', 'card', 'red', { purchaseGoal: 10, goalPeriod: 'calendarMonth' }),
     account('Nu', 'bank', 'graphite', { archived: true }),
   ];
   return accounts.map((item, index) => ({ ...item, order: index + 1 }));

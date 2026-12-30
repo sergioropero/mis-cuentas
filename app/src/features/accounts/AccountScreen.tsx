@@ -17,6 +17,7 @@ import { TransactionRow } from '../transactions/TransactionRow';
 import { AccountCard } from './AccountCard';
 import { KIND_LABELS } from './accountKinds';
 import css from './accounts.module.css';
+import { PurchaseGoalPanel } from './PurchaseGoalPanel';
 import { StatementPanel } from './StatementPanel';
 import { WithAccount } from './WithAccount';
 
@@ -101,6 +102,7 @@ function AccountDetail({ account }: { account: Account }) {
       </div>
       <AccountActions account={account} />
       {isCard && <CardStatement account={account} />}
+      {isCard && <PurchaseGoalPanel card={account} />}
       {account.source && (
         <p className={text.note}>
           {account.source === 'manual' ? 'Los movimientos de esta cuenta los agregas tú.' : `Se llena con ${account.source}.`}

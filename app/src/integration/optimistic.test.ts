@@ -90,6 +90,17 @@ const COMMANDS: Command[] = [
     color: 'purple',
     keys: [{ value: '@301', kind: 'key' }],
   },
+  {
+    ...savings,
+    action: 'saveAccount',
+    id: 'TC Davibank',
+    name: 'TC Davibank',
+    kind: 'card',
+    color: 'red',
+    keys: [],
+    purchaseGoal: 10,
+    goalPeriod: 'calendarMonth',
+  },
   { action: 'saveSetting', name: 'usdRate', value: 4100 },
   { action: 'deleteTransaction', id: manualId(6) },
 ];

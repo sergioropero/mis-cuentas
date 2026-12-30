@@ -1,7 +1,7 @@
 /**
  * Functions to run from the Apps Script editor, and the web app. The editor and the triggers only see
  * `function` declarations, so these are not arrow functions.
- *   install()          first use
+ *   install()          first use, and after updating the code
  *   migrate()          upgrades a version 1 sheet; make a copy before
  *   loadHistory()      reads the last 90 days
  *   showConnection()   prints the tokens for the app and for Shortcuts

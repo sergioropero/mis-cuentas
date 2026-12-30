@@ -37,6 +37,7 @@ export interface Transaction {
 
 export const ACCOUNT_KINDS = ['bank', 'card', 'cash', 'investment'] as const;
 export type AccountKind = (typeof ACCOUNT_KINDS)[number];
+export type GoalPeriod = 'calendarMonth' | 'billingCycle';
 export type InterestPayout = 'atMaturity' | 'monthly';
 
 export interface Account {
@@ -54,6 +55,9 @@ export interface Account {
   expectedInterest: number | null;
   interestPayout: InterestPayout | '';
   returnAccountId: string;
+  /** Cards only: purchases a month that free it from its fee, and how the bank counts the month. */
+  purchaseGoal: number | null;
+  goalPeriod: GoalPeriod | '';
 }
 
 /** What the person saw in the bank app or counted in cash. For a card, what was owed. */

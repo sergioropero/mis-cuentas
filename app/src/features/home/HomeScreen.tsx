@@ -16,6 +16,7 @@ import { ConnectionStatus } from './ConnectionStatus';
 import css from './HomeScreen.module.css';
 import { MonthSummary } from './MonthSummary';
 import { PaymentDue } from './PaymentDue';
+import { PurchaseGoalReminder } from './PurchaseGoalReminder';
 import { SuggestionCard } from './SuggestionCard';
 
 const RECENT_COUNT = 5;
@@ -47,6 +48,7 @@ export function HomeScreen() {
       </header>
       <AvailableSummary />
       <PaymentDue />
+      <PurchaseGoalReminder />
       <MonthSummary />
       <SuggestionCard />
       <Section

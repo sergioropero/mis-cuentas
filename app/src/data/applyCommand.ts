@@ -102,6 +102,8 @@ function saveAccount(ledger: AppLedger, { action, keys, ...command }: CommandOf<
     expectedInterest: null,
     interestPayout: '',
     returnAccountId: '',
+    purchaseGoal: null,
+    goalPeriod: '',
     ...command,
     order: existing?.order ?? ledger.accounts.length + 1,
     source: existing?.source ?? 'manual',

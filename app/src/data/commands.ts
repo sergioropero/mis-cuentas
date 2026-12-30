@@ -1,4 +1,4 @@
-import type { AccountKind, InterestPayout, TransactionType } from '../domain/types';
+import type { AccountKind, GoalPeriod, InterestPayout, TransactionType } from '../domain/types';
 import type { AccountKey } from './ledgerSchema';
 
 /** What the app can save. The phone creates every id, so sending a command twice does not duplicate anything. */
@@ -44,6 +44,8 @@ export interface SaveAccount {
   expectedInterest?: number | null;
   interestPayout?: InterestPayout;
   returnAccountId?: string;
+  purchaseGoal?: number | null;
+  goalPeriod?: GoalPeriod | '';
 }
 export interface SaveBalance {
   action: 'saveBalance';

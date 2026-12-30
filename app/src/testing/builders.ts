@@ -22,6 +22,8 @@ export const anAccount = (id: string, kind: AccountKind = 'bank', overrides: Par
   expectedInterest: null,
   interestPayout: '',
   returnAccountId: '',
+  purchaseGoal: null,
+  goalPeriod: '',
   ...overrides,
 });
 
