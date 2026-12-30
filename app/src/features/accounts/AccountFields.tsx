@@ -21,8 +21,8 @@ const PAYOUTS: Option<InterestPayout>[] = [
   ['monthly', 'Cada mes'],
 ];
 const GOAL_PERIODS: Option<GoalPeriod>[] = [
-  ['calendarMonth', 'Del 1 al último día del mes'],
-  ['billingCycle', 'De corte a corte'],
+  ['calendarMonth', 'Por mes'],
+  ['billingCycle', 'Por corte'],
 ];
 const OPENING_LABELS: Record<AccountKind, string> = {
   bank: 'Saldo de hoy',
@@ -75,7 +75,7 @@ function PurchaseGoalFields({ draft, onChange }: AccountFieldsProps) {
   return (
     <>
       <TextField
-        label="Compras al mes para no pagar cuota de manejo"
+        label="Meta de compras"
         inputMode="numeric"
         value={draft.purchaseGoal}
         onChange={(goal) => onChange({ purchaseGoal: goal.replace(/\D/g, '').slice(0, 2) })}
@@ -83,7 +83,7 @@ function PurchaseGoalFields({ draft, onChange }: AccountFieldsProps) {
       />
       {draft.purchaseGoal && (
         <SelectField
-          label="El banco las cuenta"
+          label="Se cuentan"
           value={draft.goalPeriod}
           options={GOAL_PERIODS}
           onChange={(period) => onChange({ goalPeriod: period as GoalPeriod })}

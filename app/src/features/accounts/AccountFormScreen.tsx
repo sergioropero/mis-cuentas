@@ -39,7 +39,8 @@ const KIND_OPTIONS: Option<AccountKind>[] = [
 
 function explanation({ kind, maturityDate }: AccountDraft, isNew: boolean, today: string): string {
   if (kind === 'bank') return 'La llave sirve para reconocer transferencias entre tus cuentas. Si tienes varias, sepáralas con comas.';
-  if (kind === 'card') return 'Los pagos a esta tarjeta no cuentan como gasto: la compra ya contó.';
+  if (kind === 'card')
+    return 'Los pagos a esta tarjeta no cuentan como gasto: la compra ya contó. Si tu banco no cobra cuota de manejo cuando haces cierta cantidad de compras, escríbela en la meta.';
   if (kind === 'cash') return 'No hace falta anotar cada gasto. La app te pedirá contarlo cada cierto tiempo.';
   if (isNew && maturityDate <= dayOf(today)) return 'La fecha ya pasó: la app te preguntará cuánto entró.';
   return 'No suma a lo que te queda, porque aún no puedes gastarla. Aparece en el calendario y la app te pregunta cuánto entró cuando venza.';

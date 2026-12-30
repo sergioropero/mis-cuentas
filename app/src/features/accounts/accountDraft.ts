@@ -85,7 +85,7 @@ function isDayOfMonth(value: string): boolean {
 function goalError({ purchaseGoal, goalPeriod, cutoffDay }: AccountDraft): string | null {
   const goal = Number(purchaseGoal);
   if (goal < 1 || goal > MAX_PURCHASE_GOAL) return `La meta va de 1 a ${MAX_PURCHASE_GOAL} compras`;
-  return goalPeriod === 'billingCycle' && !cutoffDay ? 'Escribe el día de corte para contar de corte a corte' : null;
+  return goalPeriod === 'billingCycle' && !cutoffDay ? 'Escribe el día de corte para contar por corte' : null;
 }
 
 /** The first problem to show, or null. */
