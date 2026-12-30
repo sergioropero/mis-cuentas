@@ -57,6 +57,8 @@ npm run build
 npm run test:e2e       # built app in Chrome, phone size. CHROME=/path if it is not found
 ```
 
+Every push to `main` runs these checks and, if they pass, publishes the app on GitHub Pages.
+
 ## Setup
 
 1. Create a Google Sheet and open **Extensions > Apps Script**.
