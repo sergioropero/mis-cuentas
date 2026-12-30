@@ -65,11 +65,15 @@ class EmailSync {
     );
   }
 
-  /** Forgets the emails waiting for review, so they are read again. */
+  /** Forgets the emails waiting for review, so they are read again. Notifications stay: they cannot be read twice. */
   forgetReviewItems() {
-    const pending = new Set(this.repository.all('reviewItems').map((item) => item.id));
-    const marks = this.repository.all('processedMarks').filter((mark) => !pending.has(mark.id));
+    const items = this.repository.all('reviewItems');
+    const emails = new Set(items.map((item) => item.id).filter((id) => !/^(notif|ambiguous)-/.test(id)));
+    const marks = this.repository.all('processedMarks').filter((mark) => !emails.has(mark.id));
     this.repository.replaceAll('processedMarks', marks);
-    this.repository.replaceAll('reviewItems', []);
+    this.repository.replaceAll(
+      'reviewItems',
+      items.filter((item) => !emails.has(item.id)),
+    );
   }
 }

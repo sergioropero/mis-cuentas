@@ -81,13 +81,17 @@ test('reads ignored emails again without repeating what is saved', () => {
   assert.ok(app.repository.findById('processedMarks', 'par-z'));
 });
 
-test('reads the review items again', () => {
+test('reads the emails to review again, and keeps the notifications', () => {
   const app = install({ a: aBancolombiaEmail('algo nuevo') });
+  app.notify('Nequi', 'Movimos $5.000 de tu bolsillo');
   app.script.syncRecentEmails();
   app.emails.a = ownTransferEmail(1000);
   app.script.rereadReviewItems();
   assert.equal(app.transactions().length, 1);
-  assert.equal(app.repository.all('reviewItems').length, 0);
+  assert.deepEqual(
+    app.repository.all('reviewItems').map((item) => item.sender),
+    ['Nequi'],
+  );
 });
 
 test('an own transfer reported three times is one transaction, in any order', () => {
