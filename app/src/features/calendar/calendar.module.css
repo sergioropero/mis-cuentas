@@ -1,0 +1,79 @@
+.weekdays,
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.weekdays {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.month {
+  row-gap: 2px;
+}
+.day {
+  height: 60px;
+  width: 100%;
+  border-radius: 14px;
+  padding-top: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.day small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.future {
+  color: var(--text-secondary);
+}
+.today > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+.selected {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.markers {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+.income {
+  color: var(--income);
+}
+.payment {
+  color: var(--debt);
+}
+.cutoff {
+  color: var(--warning);
+}
+.subscription {
+  color: var(--text-secondary);
+}
+.investment {
+  color: var(--accent);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}

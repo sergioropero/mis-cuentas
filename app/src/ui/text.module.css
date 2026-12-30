@@ -1,0 +1,33 @@
+.note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.warning {
+  color: var(--warning);
+}
+.debt {
+  color: var(--debt);
+}
+.error {
+  color: var(--debt);
+  font-size: 14px;
+}
+.link {
+  min-height: 44px;
+  font-weight: 500;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+}
+.empty {
+  padding: 24px 0;
+  color: var(--text-secondary);
+}
+.bigAmount {
+  font-size: 44px;
+  line-height: 50px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}

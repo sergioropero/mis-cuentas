@@ -1,0 +1,74 @@
+.screen {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) calc(var(--tab-bar) + 88px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.withoutTabs {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.footer {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+}
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panel {
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sectionTitle h2 {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 6px 16px;
+  min-height: 48px;
+  font-size: 14px;
+}
+.toast {
+  position: fixed;
+  z-index: 9;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tab-bar) + 72px);
+  background: var(--raised);
+}

@@ -1,0 +1,14 @@
+.card {
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 6px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+}
+.title {
+  font-size: 15px;
+  font-weight: 500;
+}

@@ -1,0 +1,50 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  width: 100%;
+}
+.row > svg {
+  color: var(--text-secondary);
+  flex: none;
+}
+.symbol {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--raised);
+  display: grid;
+  place-items: center;
+}
+.texts {
+  flex: 1;
+  min-width: 0;
+}
+.texts > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.texts strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.value {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.positive {
+  color: var(--income);
+}
+.neutral {
+  color: var(--text-secondary);
+}
+.rejected {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}

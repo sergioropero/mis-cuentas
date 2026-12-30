@@ -1,0 +1,18 @@
+.screen {
+  justify-content: center;
+  gap: 28px;
+}
+.screen h1 {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.intro {
+  display: grid;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+.intro h1 {
+  color: var(--text);
+}

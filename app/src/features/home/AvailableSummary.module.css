@@ -1,0 +1,17 @@
+.split {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 10px 0 6px;
+}
+.split i {
+  border-radius: 5px;
+  background: var(--accent);
+  min-width: 6px;
+}
+.split i + i {
+  background: var(--debt);
+}
+.note a {
+  text-decoration: underline;
+}
