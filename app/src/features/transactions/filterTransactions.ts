@@ -12,6 +12,10 @@ export const FILTER_OPTIONS: Option<TransactionFilter>[] = [
   ['income', 'Ingresos'],
   ['internal', 'Entre cuentas'],
 ];
+/** What the address asks for, or everything. */
+export const initialFilter = (requested: string | null): TransactionFilter =>
+  FILTER_OPTIONS.find(([filter]) => filter === requested)?.[0] ?? 'all';
+
 const PREDICATES: Record<TransactionFilter, (transaction: Transaction) => boolean> = {
   all: () => true,
   expenses: isExpense,

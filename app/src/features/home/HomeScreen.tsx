@@ -14,6 +14,7 @@ import { TransactionRow } from '../transactions/TransactionRow';
 import { AvailableSummary } from './AvailableSummary';
 import { ConnectionStatus } from './ConnectionStatus';
 import css from './HomeScreen.module.css';
+import { MonthSummary } from './MonthSummary';
 import { PaymentDue } from './PaymentDue';
 import { SuggestionCard } from './SuggestionCard';
 
@@ -39,10 +40,14 @@ export function HomeScreen() {
           <p className={css.date}>{formatWeekday(today)}</p>
           <ConnectionStatus />
         </div>
-        <HideAmountsButton />
+        <div className={css.actions}>
+          <HideAmountsButton />
+          <AddButton />
+        </div>
       </header>
       <AvailableSummary />
       <PaymentDue />
+      <MonthSummary />
       <SuggestionCard />
       <Section
         title="Últimos movimientos"
@@ -61,7 +66,6 @@ export function HomeScreen() {
           <p className={text.empty}>Todavía no hay movimientos. Aparecerán cuando tu banco avise uno, o agrégalo tú.</p>
         )}
       </Section>
-      <AddButton />
     </Screen>
   );
 }

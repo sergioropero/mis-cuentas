@@ -3,6 +3,7 @@ const accountPath = (id: string, page = '') => `/accounts/${encodeURIComponent(i
 export const paths = {
   home: '/',
   transactions: '/transactions',
+  expenses: '/transactions?filter=expenses',
   transaction: (id: string) => `/transactions/${encodeURIComponent(id)}`,
   /** Opens a transaction ready to answer who the counterparty is. */
   identifyCounterparty: (id: string) => `/transactions/${encodeURIComponent(id)}?remember=1`,

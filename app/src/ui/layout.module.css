@@ -3,7 +3,7 @@
   margin: 0 auto;
   min-height: 100dvh;
   /* iOS fades whatever sits right below the status bar. */
-  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) calc(var(--tab-bar) + 88px);
+  padding: calc(28px + env(safe-area-inset-top)) var(--gutter) calc(var(--tab-bar) + 28px);
   display: flex;
   flex-direction: column;
   gap: 20px;

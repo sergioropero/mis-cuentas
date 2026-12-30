@@ -1,17 +1,80 @@
-.split {
+.cards li {
+  margin: 0 4px -30px;
+}
+.cards li:nth-last-child(2) {
+  margin-inline: 9px;
+}
+.cards li:nth-last-child(3) {
+  margin-inline: 14px;
+}
+.card {
+  height: 74px;
+  border-radius: 18px 18px 0 0;
+  padding: 11px 18px;
   display: flex;
-  gap: 3px;
-  height: 10px;
-  margin: 10px 0 6px;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card-background);
+  color: var(--card-ink);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 -3px 10px rgb(15 13 26 / 0.28);
 }
-.split i {
-  border-radius: 5px;
-  background: var(--accent);
-  min-width: 6px;
+.card span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.split i + i {
-  background: var(--debt);
+.card span:last-child {
+  flex: none;
 }
-.note a {
+/* The pocket keeps the color of the icon in both themes. */
+.pocket {
+  --fabric: #c3b2ff;
+  --seam: #6a4fd0;
+  position: relative;
+  clip-path: inset(-16px 0 0); /* The shadow falls only on the cards. */
+  color: #141416;
+}
+.mouth {
+  display: block;
+  width: 100%;
+  height: 40px;
+  filter: drop-shadow(0 -4px 6px rgb(15 13 26 / 0.28));
+}
+.fabric {
+  fill: var(--fabric);
+}
+.seam {
+  fill: none;
+  stroke: var(--seam);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 10 9;
+}
+.content {
+  position: relative;
+  margin-top: -1px;
+  border-radius: 0 0 28px 28px;
+  background: var(--fabric);
+  padding: 4px 22px 20px;
+}
+.content > p:first-child {
+  font-size: 15px;
+  font-weight: 500;
+}
+.notes {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  color: #3a3357;
+}
+.warning {
+  display: block;
+  margin-top: 10px;
+}
+.warning a {
   text-decoration: underline;
 }

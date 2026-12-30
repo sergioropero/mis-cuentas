@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLedger } from '../../data/LedgerProvider';
 import { dayOf } from '../../domain/dates';
 import { spentByDay } from '../../domain/spending';
@@ -12,15 +13,16 @@ import { Header } from '../../ui/Header';
 import { Screen } from '../../ui/Screen';
 import { Section } from '../../ui/Section';
 import text from '../../ui/text.module.css';
-import { FILTER_OPTIONS, filterTransactions, type TransactionFilter } from './filterTransactions';
+import { FILTER_OPTIONS, filterTransactions, initialFilter, type TransactionFilter } from './filterTransactions';
 import { TransactionRow } from './TransactionRow';
 
 const PAGE_SIZE = 80;
 
 export function TransactionsScreen() {
   const { ledger, today } = useLedger();
+  const [params] = useSearchParams();
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<TransactionFilter>('all');
+  const [filter, setFilter] = useState<TransactionFilter>(() => initialFilter(params.get('filter')));
   const [limit, setLimit] = useState(PAGE_SIZE);
   const search = useDeferredValue(query);
   const matches = useMemo(() => filterTransactions(ledger, filter, search), [ledger, filter, search]);
@@ -30,7 +32,9 @@ export function TransactionsScreen() {
 
   return (
     <Screen>
-      <Header title="Movimientos" />
+      <Header title="Movimientos">
+        <AddButton />
+      </Header>
       <SearchField
         label="Buscar movimientos"
         placeholder="Buscar por nombre o monto"
@@ -75,7 +79,6 @@ export function TransactionsScreen() {
           Ver más
         </Button>
       )}
-      <AddButton />
     </Screen>
   );
 }

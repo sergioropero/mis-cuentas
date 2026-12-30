@@ -15,9 +15,9 @@ export function RoundButton({ label, children, onClick }: RoundButtonProps & { o
   );
 }
 
-export function RoundLink({ label, children, to }: RoundButtonProps & { to: string }) {
+export function RoundLink({ label, children, to, primary = false }: RoundButtonProps & { to: string; primary?: boolean }) {
   return (
-    <Link className={css.round} to={to} aria-label={label}>
+    <Link className={`${css.round} ${primary ? css.primary : ''}`} to={to} aria-label={label}>
       {children}
     </Link>
   );

@@ -168,6 +168,15 @@ test('invests, and closes the investment with its returns', async () => {
   await eventually(() => findInvestment().archived);
 });
 
+test('opens the spending of the month from the home screen', async () => {
+  await page.getByRole('link', { name: 'Ver gastos' }).click();
+  assert.ok(await page.getByRole('radio', { name: 'Gastos' }).isChecked());
+  await isVisible('Tinto de la esquina');
+  await isGone('De Bancolombia a Nequi');
+  await goTo('/');
+  await isVisible('$1.266.000');
+});
+
 test('hides every figure', async () => {
   await button('Ocultar cifras').click();
   await isGone('$1.266.000');

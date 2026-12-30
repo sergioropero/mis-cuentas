@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { aBalance, aLedger, aLoan, aTransaction } from '../testing/builders';
 import { budgetStatuses } from './budgets';
 import { loanStatuses, totalOwedToMe } from './loans';
-import { spentByDay, summarizeMonth, UNEXPLAINED_CASH } from './spending';
+import { largestCategories, spentByDay, summarizeMonth, UNEXPLAINED_CASH } from './spending';
 
 const cashCounts = [aBalance('Efectivo', 180000, '01 08:00'), aBalance('Efectivo', 145000, '15 08:00')];
 
@@ -64,4 +64,17 @@ it('budgets use the limit in force and warn at 80 and 100 %', () => {
     ['A', 79, 'onTrack'],
   ]);
   expect(budgetStatuses(ledger, '2026-12').find(({ category }) => category === 'C')).toMatchObject({ limit: 50000, spent: 0 });
+});
+
+it('groups the smaller categories', () => {
+  expect(largestCategories({ A: 10, B: 600, C: 300, D: 90, E: 0 }, 2, 'Otras')).toEqual([
+    { category: 'B', percentage: 60 },
+    { category: 'C', percentage: 30 },
+    { category: 'Otras', percentage: 10 },
+  ]);
+  expect(largestCategories({ A: 1, B: 999 }, 2, 'Otras')).toEqual([
+    { category: 'B', percentage: 100 },
+    { category: 'A', percentage: 1 },
+  ]);
+  expect(largestCategories({}, 2, 'Otras')).toEqual([]);
 });

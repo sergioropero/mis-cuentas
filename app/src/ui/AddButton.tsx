@@ -1,13 +1,10 @@
 import { Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { paths } from '../paths';
-import css from './Button.module.css';
+import { RoundLink } from './RoundButton';
 
-export function AddButton() {
-  return (
-    <Link to={paths.add} className={css.floating}>
-      <Plus size={20} aria-hidden />
-      Agregar
-    </Link>
-  );
-}
+/** Lives in the header, where it never covers a figure. */
+export const AddButton = () => (
+  <RoundLink label="Agregar" to={paths.add} primary>
+    <Plus size={22} aria-hidden />
+  </RoundLink>
+);

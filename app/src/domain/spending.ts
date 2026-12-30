@@ -61,3 +61,19 @@ export function summarizeMonth(ledger: Ledger, month: string): MonthSummary {
     unconverted: inMonth.filter((transaction) => (isExpense(transaction) || isIncome(transaction)) && inPesos(transaction) === null).length,
   };
 }
+
+export interface CategoryShare {
+  category: string;
+  percentage: number;
+}
+
+/** The categories with most spending, and everything else under one name. Every part shows at least 1 %. */
+export function largestCategories(byCategory: Record<string, number>, limit: number, restName: string): CategoryShare[] {
+  const sorted = Object.entries(byCategory)
+    .filter(([, amount]) => amount > 0)
+    .sort(([, a], [, b]) => b - a);
+  const total = sum(sorted.map(([, amount]) => amount));
+  const rest = sum(sorted.slice(limit).map(([, amount]) => amount));
+  const shown = rest > 0 ? [...sorted.slice(0, limit), [restName, rest] as const] : sorted;
+  return shown.map(([category, amount]) => ({ category, percentage: Math.max(1, Math.round((amount / total) * 100)) }));
+}
