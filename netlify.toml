@@ -1,0 +1,19 @@
+[build]
+  base = "app"
+  # The site is only replaced when every check passes.
+  command = "npm run lint && npm test && npm run test:script && npm run build"
+  publish = "dist"
+  # Changes in script/ also have to run the checks.
+  ignore = "false"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    Permissions-Policy = "camera=(), geolocation=(), microphone=(), payment=()"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"

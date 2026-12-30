@@ -57,7 +57,7 @@ npm run build
 npm run test:e2e       # built app in Chrome, phone size. CHROME=/path if it is not found
 ```
 
-Every push to `main` runs these checks and, if they pass, publishes the app on GitHub Pages.
+Netlify runs the checks on every push to `main` and publishes the app only if they pass (`netlify.toml`). GitHub Actions also runs the browser test.
 
 ## Setup
 
