@@ -11,9 +11,16 @@ import { BalanceScreen } from './features/accounts/BalanceScreen';
 import { CloseInvestmentScreen } from './features/accounts/CloseInvestmentScreen';
 import { CalendarScreen } from './features/calendar/CalendarScreen';
 import { HomeScreen } from './features/home/HomeScreen';
+import { LoanScreen } from './features/loans/LoanScreen';
+import { LoansScreen } from './features/loans/LoansScreen';
+import { NewLoanScreen } from './features/loans/NewLoanScreen';
+import { RepayLoanScreen } from './features/loans/RepayLoanScreen';
+import { ReviewScreen } from './features/review/ReviewScreen';
 import { MoreScreen } from './features/settings/MoreScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { WelcomeScreen } from './features/settings/WelcomeScreen';
+import { EditSubscriptionScreen, NewSubscriptionScreen } from './features/subscriptions/SubscriptionFormScreen';
+import { SubscriptionsScreen } from './features/subscriptions/SubscriptionsScreen';
 import { AddTransactionScreen } from './features/transactions/AddTransactionScreen';
 import { TransactionScreen } from './features/transactions/TransactionScreen';
 import { TransactionsScreen } from './features/transactions/TransactionsScreen';
@@ -58,6 +65,14 @@ export function AppRoutes() {
       <Route path="/accounts/:id/edit" element={<EditAccountScreen />} />
       <Route path="/accounts/:id/balance" element={<BalanceScreen />} />
       <Route path="/accounts/:id/close" element={<CloseInvestmentScreen />} />
+      <Route path={paths.subscriptions} element={<SubscriptionsScreen />} />
+      <Route path={paths.newSubscription} element={<NewSubscriptionScreen />} />
+      <Route path="/subscriptions/:id" element={<EditSubscriptionScreen />} />
+      <Route path={paths.loans} element={<LoansScreen />} />
+      <Route path={paths.newLoan} element={<NewLoanScreen />} />
+      <Route path="/loans/:id" element={<LoanScreen />} />
+      <Route path="/loans/:id/repay" element={<RepayLoanScreen />} />
+      <Route path={paths.review} element={<ReviewScreen />} />
       <Route path={paths.more} element={<MoreScreen />} />
       <Route path={paths.settings} element={<SettingsScreen />} />
       <Route path="*" element={<Navigate to={paths.home} replace />} />

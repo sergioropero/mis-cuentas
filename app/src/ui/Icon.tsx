@@ -2,6 +2,7 @@ import {
   ArrowDownLeft,
   ArrowLeftRight,
   Banknote,
+  BellRing,
   Bus,
   CreditCard,
   GraduationCap,
@@ -43,6 +44,7 @@ const ICONS: Record<string, LucideIcon> = {
   card: CreditCard,
   cash: Banknote,
   cutoff: Scissors,
+  review: BellRing,
   settings: Settings,
 };
 

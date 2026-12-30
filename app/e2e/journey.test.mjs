@@ -177,21 +177,68 @@ test('opens the spending of the month from the home screen', async () => {
   await isVisible('$1.266.000');
 });
 
+test('a transfer becomes a loan and is repaid in cash', async () => {
+  script.emails.loan = aBancolombiaEmail('ANA, transferiste $80,000.00 a la llave @999 desde tu cuenta *0000 a LAURA PEREZ WHEN');
+  await button('Actualizado').click();
+  await eventually(() => sheet('transactions').some(({ counterparty }) => counterparty === 'LAURA PEREZ'));
+  await goTo('/transactions');
+  await page.getByText('LAURA PEREZ').click();
+  await page.getByRole('radio', { name: 'Préstamo' }).check();
+  await page.getByLabel('A quién').fill('Laura');
+  await button('Guardar').click();
+  await isVisible('Préstamo, Bancolombia');
+  await goTo('/loans');
+  await page.getByRole('link', { name: /Laura/ }).click();
+  await page.getByRole('link', { name: 'Anotar un pago' }).click();
+  await page.getByLabel('Cuánto te pagó').fill('30000');
+  await button('Guardar pago').click();
+  await isVisible('$50.000');
+  await eventually(() => sheet('transactions').some(({ type, loanId }) => type === 'loanRepayment' && loanId === sheet('loans')[0].id));
+  await button('Ya no me debe').click();
+  await isVisible('y lo diste por cerrado');
+  await eventually(() => sheet('loans')[0].closed);
+});
+
+test('a charge is followed as a subscription', async () => {
+  await goTo('/transactions');
+  await page.getByText('Tinto de la esquina').click();
+  await page.getByRole('link', { name: 'Es una suscripción' }).click();
+  await page.getByLabel('Nombre').fill('Café del mes');
+  await button('Guardar').click();
+  await goTo('/subscriptions');
+  await isVisible('Este mes ya se cobraron todas');
+  await isVisible('Café del mes');
+  await eventually(() => sheet('subscriptions')[0]?.key === 'CAFE');
+});
+
+test('what the app does not understand waits for an answer', async () => {
+  script.notify('Nequi', 'Movimos $5.000 de tu bolsillo');
+  await goTo('/');
+  await button('Actualizado').click();
+  await page.getByRole('link', { name: /Más/ }).click();
+  await isVisible('1 aviso sin registrar');
+  await page.getByRole('link', { name: /Por revisar/ }).click();
+  await button('Listo').click();
+  await isVisible('No hay nada pendiente');
+  await eventually(() => sheet('reviewItems').length === 0);
+  await goTo('/');
+});
+
 test('hides every figure', async () => {
   await button('Ocultar cifras').click();
-  await isGone('$1.266.000');
-  assert.ok(!(await page.innerText('main')).includes('266'));
+  await isGone('$1.216.000');
+  assert.ok(!(await page.innerText('main')).includes('216'));
   await button('Mostrar cifras').click();
 });
 
 test('opens without internet', async () => {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.reload();
-  await isVisible('$1.266.000');
+  await isVisible('$1.216.000');
   await context.setOffline(true);
   signal.isOn = false;
   await page.reload();
-  await isVisible('$1.266.000');
+  await isVisible('$1.216.000');
   await context.setOffline(false);
   signal.isOn = true;
 });
@@ -210,6 +257,11 @@ test('every screen fits the width of the phone, in both themes', async () => {
       '/accounts/new',
       '/add',
       '/more',
+      '/subscriptions',
+      '/subscriptions/new',
+      '/loans',
+      '/loans/new',
+      '/review',
       '/settings',
     ]) {
       await goTo(path);

@@ -7,6 +7,8 @@ export const paths = {
   transaction: (id: string) => `/transactions/${encodeURIComponent(id)}`,
   /** Opens a transaction ready to answer who the counterparty is. */
   identifyCounterparty: (id: string) => `/transactions/${encodeURIComponent(id)}?remember=1`,
+  /** Opens money received ready to confirm that it repays a loan. */
+  confirmRepayment: (id: string, loanId: string) => `/transactions/${encodeURIComponent(id)}?repays=${encodeURIComponent(loanId)}`,
   add: '/add',
   addTo: (accountId: string) => `/add?account=${encodeURIComponent(accountId)}`,
   calendar: '/calendar',
@@ -16,6 +18,15 @@ export const paths = {
   editAccount: (id: string) => accountPath(id, '/edit'),
   writeBalance: (id: string) => accountPath(id, '/balance'),
   closeInvestment: (id: string) => accountPath(id, '/close'),
+  subscriptions: '/subscriptions',
+  newSubscription: '/subscriptions/new',
+  subscribeTo: (chargeId: string) => `/subscriptions/new?from=${encodeURIComponent(chargeId)}`,
+  subscription: (id: string) => `/subscriptions/${encodeURIComponent(id)}`,
+  loans: '/loans',
+  newLoan: '/loans/new',
+  loan: (id: string) => `/loans/${encodeURIComponent(id)}`,
+  repayLoan: (id: string) => `/loans/${encodeURIComponent(id)}/repay`,
+  review: '/review',
   more: '/more',
   settings: '/settings',
 };

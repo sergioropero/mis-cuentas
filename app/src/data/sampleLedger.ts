@@ -29,6 +29,7 @@ const BALANCES: [accountId: string, amount: number][] = [
   ['sample-investment', 3000000],
   ['TC Bancolombia', 318600],
 ];
+const LOAN_ID = 'sample-loan';
 type TransactionRow = [
   daysAgo: number,
   time: string,
@@ -53,6 +54,10 @@ const TRANSACTIONS: TransactionRow[] = [
   [12, '15:00', 'purchase', 'Bancolombia>', 65500, 'Mercado del barrio', 'Mercado'],
   [18, '18:20', 'sent', 'Nequi>', 31500, 'Marta R', 'Transferencias'],
   [29, '18:20', 'sent', 'Nequi>', 35000, 'Marta R', 'Transferencias'],
+  [10, '12:40', 'loanRepayment', '>Nequi', 80000, 'Laura', ''],
+  [20, '09:15', 'loan', 'Nequi>', 200000, 'Laura', ''],
+  [4, '06:00', 'purchase', 'TC Bancolombia>', 44900, 'Video', 'Suscripciones'],
+  [34, '06:00', 'purchase', 'TC Bancolombia>', 44900, 'Video', 'Suscripciones'],
 ];
 
 function sampleTransaction(
@@ -75,7 +80,7 @@ function sampleTransaction(
     note: '',
     fromAccountId,
     toAccountId,
-    loanId: '',
+    loanId: type === 'loanRepayment' ? LOAN_ID : '',
     key: counterpartyKey(counterparty),
   };
 }
@@ -156,10 +161,28 @@ export const sampleLedger = (today: string): AppLedger => ({
     },
     { id: 'sample-cloud', key: 'NUBE', name: 'Nube', amount: 12900, currency: 'COP', day: 28, accountId: '', status: 'active' },
   ],
-  loans: [],
+  loans: [
+    {
+      id: LOAN_ID,
+      person: 'Laura',
+      amount: 200000,
+      date: `${addDays(today, -20)} 09:15`,
+      reason: 'loan',
+      transactionId: '',
+      closed: false,
+    },
+  ],
   budgets: [],
   rules: [],
   accountKeys: [],
-  reviewItems: [],
+  reviewItems: [
+    {
+      id: 'sample-review',
+      date: `${addDays(today, -1)} 15:20`,
+      sender: 'avisos@banco.example',
+      subject: 'Novedades en tu cuenta',
+      reason: 'Formato desconocido',
+    },
+  ],
   settings: { usdRate: 0, cashCountDays: 15 },
 });

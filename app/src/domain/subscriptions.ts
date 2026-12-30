@@ -59,7 +59,8 @@ export const subscriptionStatuses = (ledger: Ledger, today: string): Subscriptio
 export function subscriptionTotals(ledger: Ledger, today: string): SubscriptionTotals {
   const priced = subscriptionStatuses(ledger, today).map(({ subscription, charge }) => ({
     charged: charge !== null,
-    pesos: toPesos(subscription.amount, subscription.currency, ledger.settings.usdRate),
+    // The last charge is the current price.
+    pesos: toPesos((charge ?? subscription).amount, (charge ?? subscription).currency, ledger.settings.usdRate),
   }));
   return {
     monthly: sum(priced.map(({ pesos }) => pesos ?? 0)),

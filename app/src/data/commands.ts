@@ -1,4 +1,4 @@
-import type { AccountKind, GoalPeriod, InterestPayout, TransactionType } from '../domain/types';
+import type { AccountKind, GoalPeriod, InterestPayout, Subscription, TransactionType } from '../domain/types';
 import type { AccountKey } from './ledgerSchema';
 
 /** What the app can save. The phone creates every id, so sending a command twice does not duplicate anything. */
@@ -14,6 +14,8 @@ export interface AddTransaction {
   note: string;
   /** The other own account, in transfers and card payments. */
   otherAccountId?: string;
+  /** The loan that a repayment belongs to. */
+  loanId?: string;
 }
 export interface DeleteTransaction {
   action: 'deleteTransaction';
@@ -76,8 +78,56 @@ export interface SaveSetting {
   value: number;
 }
 
+/** With `transactionId`, that money was the loan, and its amount and date win. */
+export interface SaveLoan {
+  action: 'saveLoan';
+  id: string;
+  person: string;
+  amount: number;
+  date: string;
+  transactionId: string;
+}
+export interface CloseLoan {
+  action: 'closeLoan';
+  id: string;
+  closed: boolean;
+}
+export interface MarkAsRepayment {
+  action: 'markAsRepayment';
+  id: string;
+  loanId: string;
+}
+/** What was not received in cash stays as a loan with `loanId`. */
+export interface MarkAsCashExchange {
+  action: 'markAsCashExchange';
+  id: string;
+  received: number;
+  loanId: string;
+  person: string;
+}
+export interface SaveSubscription extends Subscription {
+  action: 'saveSubscription';
+}
+export interface ResolveReviewItem {
+  action: 'resolveReviewItem';
+  id: string;
+}
+
 export type Command =
-  AddTransaction | DeleteTransaction | ClassifyTransaction | SaveAccount | SaveBalance | CloseInvestment | UpdateStatement | SaveSetting;
+  | AddTransaction
+  | DeleteTransaction
+  | ClassifyTransaction
+  | SaveAccount
+  | SaveBalance
+  | CloseInvestment
+  | UpdateStatement
+  | SaveSetting
+  | SaveLoan
+  | CloseLoan
+  | MarkAsRepayment
+  | MarkAsCashExchange
+  | SaveSubscription
+  | ResolveReviewItem;
 export type CommandOf<Action extends Command['action']> = Extract<Command, { action: Action }>;
 
-export const newId = (prefix: 'manual' | 'account' | 'balance') => `${prefix}-${crypto.randomUUID()}`;
+export const newId = (prefix: 'manual' | 'account' | 'balance' | 'loan' | 'subscription') => `${prefix}-${crypto.randomUUID()}`;

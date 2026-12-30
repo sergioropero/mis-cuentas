@@ -8,15 +8,28 @@ import { type AppLedger, ledgerSchema } from '../data/ledgerSchema';
 const script = installScript({ accountKeys: [{ value: '@300', kind: 'key', accountId: 'Nequi' }] });
 const send = (payload: object) => ledgerSchema.parse(script.run(payload));
 
-const manualId = (number: number) => `manual-0000000${number}`;
+const manualId = (number: number | string) => `manual-0000000${number}`;
+const loanId = (number: number) => `loan-0000000${number}`;
+const music = {
+  action: 'saveSubscription',
+  id: 'subscription-00000001',
+  key: '',
+  name: 'Música & más',
+  amount: 0,
+  currency: 'COP',
+  day: 5,
+  accountId: 'Nequi',
+  status: 'active',
+} as const;
 const investmentId = 'account-investment1';
 const add = (
-  number: number,
+  number: number | string,
   minutesAgo: number,
   details: Pick<Extract<Command, { action: 'addTransaction' }>, 'type' | 'accountId' | 'amount'> & {
     counterparty?: string;
     category?: string;
     otherAccountId?: string;
+    loanId?: string;
   },
 ): Command => ({
   action: 'addTransaction',
@@ -103,15 +116,39 @@ const COMMANDS: Command[] = [
   },
   { action: 'saveSetting', name: 'usdRate', value: 4100 },
   { action: 'deleteTransaction', id: manualId(6) },
+  add('L1', 30, { type: 'sent', accountId: 'Bancolombia', amount: 200000, counterparty: 'Laura', category: 'Transferencias' }),
+  { action: 'saveLoan', id: loanId(1), person: 'Laura', amount: 0, date: moment(), transactionId: manualId('L1') },
+  add('L2', 20, { type: 'income', accountId: 'Nequi', amount: 80000, counterparty: 'Laura', category: 'Otros ingresos' }),
+  { action: 'markAsRepayment', id: manualId('L2'), loanId: loanId(1) },
+  add('L3', 15, { type: 'loanRepayment', accountId: 'Efectivo', amount: 20000, counterparty: 'Laura', loanId: loanId(1) }),
+  { action: 'closeLoan', id: loanId(1), closed: true },
+  { action: 'saveLoan', id: loanId(2), person: 'Camilo', amount: 50000, date: moment(-10), transactionId: '' },
+  add('L4', 14, { type: 'sent', accountId: 'Nequi', amount: 100000, counterparty: 'Ana', category: 'Transferencias' }),
+  { action: 'markAsCashExchange', id: manualId('L4'), received: 60000, loanId: loanId(3), person: '' },
+  { action: 'markAsCashExchange', id: manualId('L4'), received: 100000, loanId: loanId(3), person: '' },
+  { action: 'saveLoan', id: loanId(4), person: 'Ana', amount: 0, date: moment(), transactionId: manualId('L4') },
+  {
+    action: 'classifyTransaction',
+    id: manualId('L4'),
+    type: 'purchase',
+    category: 'Mercado',
+    note: '',
+    alias: '',
+    remember: false,
+  },
+  { ...music, amount: 23900 },
+  { ...music, amount: 26900, status: 'cancelled' },
 ];
 
-const comparable = ({ transactions, accounts, balances, rules, accountKeys, settings }: AppLedger) => ({
+const comparable = ({ transactions, accounts, balances, rules, accountKeys, settings, loans, subscriptions }: AppLedger) => ({
   transactions: [...transactions].sort((a, b) => a.id.localeCompare(b.id)),
   accounts,
   balances,
   rules,
   accountKeys,
   settings,
+  loans,
+  subscriptions,
 });
 
 describe('the optimistic change equals what the script saves', () => {

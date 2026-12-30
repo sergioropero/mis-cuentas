@@ -56,7 +56,7 @@ function typeOf(kind: NewTransactionKind, destination: Account): TransactionType
 }
 
 /** Today's transactions keep the time; for previous days it is unknown. */
-function momentOf(day: string): string {
+export function momentOf(day: string): string {
   const now = bogotaNow();
   return day === dayOf(now) ? now : `${day} 12:00`;
 }

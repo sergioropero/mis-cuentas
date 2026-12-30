@@ -14,7 +14,7 @@ interface SuggestionContent {
   to: string;
 }
 
-/** Null for what cannot be answered yet: loan repayments and subscriptions do not have their screens. */
+/** Null for what does not have to be asked now. */
 function contentOf(suggestion: Suggestion, today: string): SuggestionContent | null {
   switch (suggestion.type) {
     case 'investmentMatured':
@@ -39,8 +39,20 @@ function contentOf(suggestion: Suggestion, today: string): SuggestionContent | n
         action: 'Contar',
         to: paths.writeBalance(suggestion.account.id),
       };
-    default:
-      return null;
+    case 'loanRepayment':
+      return {
+        title: `¿${suggestion.loan.person} te pagó?`,
+        note: `Te transfirió el ${formatDay(suggestion.transaction.date)}`,
+        action: 'Revisar',
+        to: paths.confirmRepayment(suggestion.transaction.id, suggestion.loan.id),
+      };
+    case 'subscription':
+      return {
+        title: `¿${suggestion.candidate.name} es una suscripción?`,
+        note: 'Se cobró dos meses seguidos',
+        action: 'Responder',
+        to: paths.subscriptions,
+      };
   }
 }
 

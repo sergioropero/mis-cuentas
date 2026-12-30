@@ -1,8 +1,10 @@
 import { counterpartyKey } from '../domain/names';
 import { isIncomingType, isLoanRelated, isOutgoing } from '../domain/transactions';
 import type { Account, Transaction, TransactionType } from '../domain/types';
+import { closeLoan, markAsCashExchange, markAsRepayment, releaseLoan, saveLoan } from './applyLoanCommand';
 import type { AddTransaction, ClassifyTransaction, Command, CommandOf } from './commands';
 import type { AppLedger } from './ledgerSchema';
+import { upsert } from './upsert';
 
 /**
  * Shows a command on the phone while the script answers. It repeats the rules of the script, which has the last word;
@@ -12,10 +14,6 @@ type Handlers = { [Action in Command['action']]: (ledger: AppLedger, command: Co
 
 const CASH_ACCOUNT_ID = 'Efectivo';
 const TYPES_WITHOUT_CATEGORY: TransactionType[] = ['ownTransfer', 'withdrawal', 'cardPayment'];
-
-function upsert<Item>(items: Item[], item: Item, isSame: (candidate: Item) => boolean): Item[] {
-  return items.some(isSame) ? items.map((candidate) => (isSame(candidate) ? item : candidate)) : [...items, item];
-}
 
 function otherOwnAccount(type: TransactionType, chosen: string): string {
   if (type === 'withdrawal' || type === 'cashExchange') return CASH_ACCOUNT_ID;
@@ -31,7 +29,7 @@ function withAccounts(transaction: Transaction, outgoing: boolean, chosen: strin
 
 function addTransaction(ledger: AppLedger, command: AddTransaction): AppLedger {
   if (ledger.transactions.some((transaction) => transaction.id === command.id)) return ledger;
-  const { id, date, accountId, type, amount, category, note, otherAccountId = '' } = command;
+  const { id, date, accountId, type, amount, category, note, otherAccountId = '', loanId = '' } = command;
   const accountWith = (accountToFind: string) => ledger.accounts.find((account) => account.id === accountToFind);
   const other = accountWith(otherAccountId);
   const counterparty = command.counterparty || (other ? `A mi ${other.name}` : '');
@@ -47,7 +45,7 @@ function addTransaction(ledger: AppLedger, command: AddTransaction): AppLedger {
     currency: accountWith(accountId)?.currency ?? '',
     destination: type === 'cardPayment' ? otherAccountId : '',
     status: 'ok',
-    loanId: '',
+    loanId,
     key: counterpartyKey(counterparty),
     fromAccountId: '',
     toAccountId: '',
@@ -68,6 +66,7 @@ function reclassify(transaction: Transaction, command: ClassifyTransaction, outg
     type,
     category: TYPES_WITHOUT_CATEGORY.includes(type) ? '' : command.category,
     note: isTheOne ? command.note : transaction.note,
+    loanId: isTheOne ? '' : transaction.loanId,
     destination: type === 'cardPayment' ? destination : transaction.destination,
   };
   const chosen =
@@ -86,11 +85,11 @@ function classifyTransaction(ledger: AppLedger, command: ClassifyTransaction): A
   const transactions = ledger.transactions.map((transaction) =>
     isAffected(transaction) ? reclassify(transaction, command, outgoing, destination) : transaction,
   );
-  if (!command.remember || !target.key) return { ...ledger, transactions };
+  const updated = { ...releaseLoan(ledger, target.id), transactions };
+  if (!command.remember || !target.key) return updated;
   const { type, category, alias } = command;
   return {
-    ...ledger,
-    transactions,
+    ...updated,
     rules: upsert(ledger.rules, { key: target.key, type, category, alias, dismissed: false }, (rule) => rule.key === target.key),
   };
 }
@@ -155,7 +154,23 @@ const HANDLERS: Handlers = {
   classifyTransaction,
   saveAccount,
   closeInvestment,
-  deleteTransaction: (ledger, { id }) => ({ ...ledger, transactions: ledger.transactions.filter((transaction) => transaction.id !== id) }),
+  saveLoan,
+  closeLoan,
+  markAsRepayment,
+  markAsCashExchange,
+  deleteTransaction: (ledger, { id }) => ({
+    ...releaseLoan(ledger, id),
+    transactions: ledger.transactions.filter((transaction) => transaction.id !== id),
+  }),
+  saveSubscription: (ledger, { action, ...subscription }) => ({
+    ...ledger,
+    subscriptions: upsert(
+      ledger.subscriptions,
+      { ...subscription, key: counterpartyKey(subscription.key || subscription.name) },
+      (candidate) => candidate.id === subscription.id,
+    ),
+  }),
+  resolveReviewItem: (ledger, { id }) => ({ ...ledger, reviewItems: ledger.reviewItems.filter((item) => item.id !== id) }),
   saveBalance: (ledger, { action, ...balance }) => ({
     ...ledger,
     balances: upsert(ledger.balances, balance, (candidate) => candidate.id === balance.id),

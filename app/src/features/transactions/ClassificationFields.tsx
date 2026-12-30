@@ -1,11 +1,14 @@
 import { useLedger } from '../../data/LedgerProvider';
-import { hasNamedCounterparty, isOutgoing } from '../../domain/transactions';
+import { hasNamedCounterparty, isLoanRelated, isOutgoing } from '../../domain/transactions';
 import type { Transaction, TransactionType } from '../../domain/types';
+import { Amount } from '../../ui/Amount';
+import { AmountField } from '../../ui/AmountField';
 import { ChoiceChips, type Option } from '../../ui/ChoiceChips';
 import { SelectField, TextField, ToggleField } from '../../ui/fields';
+import { formatDay, formatMoney } from '../../ui/format';
 import layout from '../../ui/layout.module.css';
 import text from '../../ui/text.module.css';
-import { accountOptions, type Classification, needsAccount, typeOptions } from './classification';
+import { accountOptions, type Classification, needsAccount, repayableLoans, typeOptions } from './classification';
 
 interface FieldsProps {
   transaction: Transaction;
@@ -81,27 +84,89 @@ function RememberFields({ transaction, value, onChange }: FieldsProps) {
   );
 }
 
-export function ClassificationFields(props: FieldsProps) {
+function PersonField({ value, onChange, label }: Pick<FieldsProps, 'value' | 'onChange'> & { label: string }) {
+  return <TextField label={label} value={value.person} onChange={(person) => onChange({ person })} maxLength={60} autoComplete="off" />;
+}
+
+function CashExchangeFields({ transaction, value, onChange }: FieldsProps) {
+  const missing = transaction.amount - (value.received ?? 0);
+  return (
+    <>
+      <div className={layout.fields}>
+        <AmountField label="Te dio en billetes" value={value.received} onChange={(received) => onChange({ received })} />
+        {missing > 0 && <PersonField label="Quién te debe el resto" value={value} onChange={onChange} />}
+      </div>
+      {missing < 0 && <p className={text.error}>No puede ser más de lo que transferiste.</p>}
+      {missing > 0 && (
+        <p className={text.note}>
+          Quedan <Amount value={missing} /> por cobrar, en Préstamos.
+        </p>
+      )}
+      {missing === 0 && <p className={text.note}>La plata pasa a Efectivo. No es un gasto.</p>}
+    </>
+  );
+}
+
+function RepaymentField({ transaction, value, onChange }: FieldsProps) {
+  const { ledger } = useLedger();
+  const loans = repayableLoans(transaction, ledger).map(
+    ({ loan }): Option => [loan.id, `${loan.person}, ${formatMoney(loan.amount)} del ${formatDay(loan.date)}`],
+  );
+  return (
+    <>
+      <div className={layout.fields}>
+        <SelectField label="Préstamo" value={value.loanId} options={loans} onChange={(loanId) => onChange({ loanId })} />
+      </div>
+      <p className={text.note}>Baja lo que te deben y no cuenta como ingreso.</p>
+    </>
+  );
+}
+
+/** What each kind of loan movement needs to know. */
+function LoanFields(props: FieldsProps) {
+  if (props.value.type === 'cashExchange') return <CashExchangeFields {...props} />;
+  if (props.value.type === 'loanRepayment') return <RepaymentField {...props} />;
+  return (
+    <>
+      <div className={layout.fields}>
+        <PersonField label="A quién" value={props.value} onChange={props.onChange} />
+      </div>
+      <p className={text.note}>No cuenta como gasto. Queda por cobrar en Préstamos.</p>
+    </>
+  );
+}
+
+function UsualFields(props: FieldsProps) {
   const { transaction, value, onChange } = props;
   const asksAccount = needsAccount(value.type);
+  return (
+    <>
+      <div className={layout.fields}>
+        {asksAccount ? <OtherAccountField {...props} /> : <CategoryField {...props} />}
+        <TextField label="Nota" value={value.note} onChange={(note) => onChange({ note })} maxLength={200} placeholder="Opcional" />
+      </div>
+      {value.type === 'ownTransfer' && isOutgoing(transaction) && (
+        <p className={text.note}>Si te devolvieron la plata en billetes, elige “Cambio por efectivo”.</p>
+      )}
+      {!asksAccount && hasNamedCounterparty(transaction) && <RememberFields {...props} />}
+    </>
+  );
+}
+
+export function ClassificationFields(props: FieldsProps) {
+  const { transaction, value, onChange } = props;
+  const { ledger } = useLedger();
   return (
     <>
       <ChoiceChips
         title="¿Qué fue?"
         titleVisible
         wraps
-        options={typeOptions(transaction)}
+        options={typeOptions(transaction, ledger)}
         value={value.type}
         onChange={(type) => onChange({ type })}
       />
-      <div className={layout.fields}>
-        {asksAccount ? <OtherAccountField {...props} /> : <CategoryField {...props} />}
-        <TextField label="Nota" value={value.note} onChange={(note) => onChange({ note })} maxLength={200} placeholder="Opcional" />
-      </div>
-      {value.type === 'ownTransfer' && isOutgoing(transaction) && (
-        <p className={text.note}>Si te devolvieron la plata en billetes, elige Efectivo.</p>
-      )}
-      {!asksAccount && hasNamedCounterparty(transaction) && <RememberFields {...props} />}
+      {isLoanRelated(value.type) ? <LoanFields {...props} /> : <UsualFields {...props} />}
     </>
   );
 }

@@ -1,0 +1,33 @@
+.card {
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+.card h2 {
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.card p {
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.actions button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--raised);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+.actions button:last-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}

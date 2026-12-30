@@ -11,6 +11,12 @@ const DESCRIPTIONS: Descriptions = {
   closeInvestment: () => 'Cerrar una inversión',
   updateStatement: () => 'Cambiar un extracto',
   saveSetting: () => 'Cambiar un ajuste',
+  saveLoan: ({ person }) => `Préstamo a ${person}`,
+  closeLoan: () => 'Cerrar un préstamo',
+  markAsRepayment: () => 'Marcar una devolución',
+  markAsCashExchange: () => 'Marcar un cambio por efectivo',
+  saveSubscription: ({ name }) => `Guardar la suscripción ${name}`,
+  resolveReviewItem: () => 'Resolver un aviso',
 };
 
 export function describeCommand<Action extends Command['action']>(command: CommandOf<Action>): string {
