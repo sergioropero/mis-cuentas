@@ -3,8 +3,8 @@
   # The site is only replaced when every check passes.
   command = "npm run lint && npm test && npm run test:script && npm run build"
   publish = "dist"
-  # Changes in script/ also have to run the checks.
-  ignore = "false"
+  # Every publication costs credits: it is skipped when nothing that reaches the phone changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src public index.html package.json package-lock.json vite.config.ts ../netlify.toml"
 
 [build.environment]
   NODE_VERSION = "22"
