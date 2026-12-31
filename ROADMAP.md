@@ -8,6 +8,11 @@ What was agreed for later versions. Each publication on Netlify costs credits, s
   - Compare with the bank's name and with the owner's name.
   - Ask with the owner's name.
   - Add a "No es un pago" button, so the question does not come back.
+- **Say when a bank goes silent.** If an account that usually reports transactions has sent nothing for several days, show it. A notice that stops arriving is otherwise only found by chance.
+- **Split an expense.** The owner pays for everyone: their part stays as the expense, and what each person owes goes to Loans.
+- **Notice when a subscription is paid from another account.** Today a charge is matched only by the name of the business, and the stored account never changes.
+  - Same name, other account: ask whether to update "Se paga con".
+  - Other name: when a subscription is late and a similar charge arrives from another account around the expected day, ask whether it is the same one, and keep both names.
 
 ## Later
 
