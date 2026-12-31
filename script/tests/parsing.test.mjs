@@ -183,7 +183,15 @@ test('notifications: finds amount, direction and counterparty', () => {
   assertNotice(notification('Laura Pérez te envió $80.000'), { type: 'income', counterparty: 'Laura Pérez' });
   assertNotice(notification('Enviaste $12.500 a Pedro Gómez. Revisa tu app'), { type: 'sent', amount: 12500, counterparty: 'Pedro Gómez' });
   assertNotice(notification('Sacaste $100.000 en un cajero'), { type: 'withdrawal', date: '2026-12-30 09:00' });
+  assertNotice(notification('LAURA PEREZ te envió 100, ¡lo mejor!', 'Envío'), {
+    type: 'income',
+    amount: 100,
+    counterparty: 'LAURA PEREZ',
+  });
+  assertNotice(notification('LAURA PEREZ te envió 1.250.000, ¡lo mejor!', 'Envío'), { amount: 1250000 });
+  assertNotice(notification('Enviaste 20.000 a Pedro Gómez'), { type: 'sent', amount: 20000, counterparty: 'Pedro Gómez' });
   for (const body of [
+    'Envío gratis en 24 horas',
     'Tu código es 123456 para pagar $20.000',
     'Tu pago por $20.000 fue rechazado',
     'Tienes un crédito preaprobado por $900.000',
@@ -191,6 +199,7 @@ test('notifications: finds amount, direction and counterparty', () => {
     assert.equal(notification(body), IGNORED, body);
   assert.equal(notification('Recibimos tu pago por $500.000', '', 'TC Davibank'), IGNORED);
   assert.equal(notification('Movimos $5.000 de tu bolsillo'), null);
+  assert.equal(notification('Ana te envió plata: 5.000'), null, 'money without a clear amount waits for review');
 });
 
 test('recognizes the app that sent the notification', () =>

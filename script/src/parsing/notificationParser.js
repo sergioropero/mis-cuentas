@@ -7,6 +7,12 @@ const NOT_A_TRANSACTION =
 const CARD_PAYMENT_OR_STATEMENT =
   /(recibimos|registramos|aplicamos|recibido).*(pago|abono)|(pago|abono).*(recibido|exitoso|aplicado|a tu tarjeta)|extracto|fecha de pago|pago m[ií]nimo/i;
 const NOTIFICATION_AMOUNT = /(?:\$|COP|(USD|EUR|GBP))\s?(\d[\d.,]*)/i;
+/** What a bank says about money that already moved. */
+const MONEY_MOVED =
+  'te (?:envi[oó]|enviaron|pas[oó]|pasaron|transfiri[oó]|transfirieron|consign[oó]|consignaron)|recibiste|enviaste|transferiste|pasaste|pagaste|sacaste|retiraste';
+/** Between Nequi accounts the amount has no sign: "Ana te envió 100, ¡lo mejor!" */
+const AMOUNT_WITHOUT_SIGN = new RegExp(`(?<=(?:${MONEY_MOVED}) )()(\\d[\\d.,]*)(?=[\\s!¡]|$)`, 'i');
+const MOVED_SOME_NUMBER = new RegExp(`(?:${MONEY_MOVED}).*\\d`, 'i');
 
 const NOTIFICATION_VERBS = [
   {
@@ -24,7 +30,7 @@ const isCardAccount = (accountId) => accountId.startsWith('TC ');
 
 function isIrrelevant(content, accountId) {
   if (SECRET.test(content) || FAILED.test(content) || NOT_A_TRANSACTION.test(content)) return true;
-  return (isCardAccount(accountId) && CARD_PAYMENT_OR_STATEMENT.test(content)) || !NOTIFICATION_AMOUNT.test(content);
+  return isCardAccount(accountId) && CARD_PAYMENT_OR_STATEMENT.test(content);
 }
 
 function findCounterparty(content, { type, preposition }) {
@@ -42,9 +48,11 @@ function findCounterparty(content, { type, preposition }) {
 function parseNotification({ title, body, accountId, receivedAt }) {
   const content = toPlainText(`${title}. ${body}`);
   if (isIrrelevant(content, accountId)) return IGNORED;
+  const foundAmount = content.match(NOTIFICATION_AMOUNT) ?? content.match(AMOUNT_WITHOUT_SIGN);
+  if (!foundAmount) return MOVED_SOME_NUMBER.test(content) ? null : IGNORED;
   const verb = NOTIFICATION_VERBS.find(({ pattern }) => pattern.test(content));
   if (!verb) return null;
-  const [amountText, currency, amount] = content.match(NOTIFICATION_AMOUNT);
+  const [amountText, currency, amount] = foundAmount;
   const withoutAmount = content.replace(amountText, ' ').replace(/\s+/g, ' ');
   return transactionNotice({
     type: verb.type,
